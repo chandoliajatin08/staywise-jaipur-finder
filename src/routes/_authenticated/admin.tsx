@@ -1,8 +1,8 @@
-import { createFileRoute, Link, redirect } from "@tanstack/react-router";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { CheckCircle2, XCircle, Trash2, Loader2, ShieldCheck, Clock, Eye, ExternalLink } from "lucide-react";
+import { CheckCircle2, XCircle, Trash2, Loader2, ShieldCheck, Clock, Eye } from "lucide-react";
 import { Navbar } from "@/components/staywise/Navbar";
 import { Footer } from "@/components/staywise/Footer";
 import { Button } from "@/components/ui/button";
