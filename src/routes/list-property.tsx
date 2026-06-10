@@ -174,7 +174,27 @@ function ListPropertyPage() {
     if (!user) return;
     setSubmitting(true);
     try {
-      const isFlat = form.kind === "flat";
+      const supportsBhk = form.kind === "flat" || form.kind === "owners-house" || form.kind === "room";
+      const bhkPricing = supportsBhk
+        ? form.bhkPricing
+            .map((b) => ({
+              bhk: b.bhk || undefined,
+              negotiable: b.negotiable,
+              deposit: b.deposit ? parseInt(b.deposit, 10) : undefined,
+              tiers: b.tiers
+                .filter((t) => t.people || t.rent)
+                .map((t) => ({
+                  people: t.people ? parseInt(t.people, 10) : undefined,
+                  rentPerMonth: t.rent ? parseInt(t.rent, 10) : undefined,
+                })),
+            }))
+            .filter((b) => b.bhk && b.tiers.length > 0)
+        : [];
+
+      // Derive a starting price from the cheapest tier across all BHKs.
+      const allRents = bhkPricing.flatMap((b) => b.tiers.map((t) => t.rentPerMonth ?? 0)).filter((n) => n > 0);
+      const minRent = allRents.length ? Math.min(...allRents) : null;
+
       const { id } = await createFn({ data: {
         kind: form.kind!,
         listed_by_kind: form.role!,
@@ -184,25 +204,15 @@ function ListPropertyPage() {
         pincode: form.pincode,
         audience: form.audience || null,
         maps_url: form.mapsUrl.trim() || null,
-        starting_price: form.startingPrice ? parseInt(form.startingPrice, 10) : (isFlat && form.flatRent ? parseInt(form.flatRent, 10) : null),
+        starting_price: form.startingPrice ? parseInt(form.startingPrice, 10) : minRent,
         agency_name: form.role === "broker" ? form.agency.trim() : null,
         rera: form.role === "broker" && form.rera ? form.rera.trim() : null,
         owner_lives_here: form.kind === "owners-house" ? form.ownerLivesHere : null,
-        flat: isFlat ? {
-          bhk: form.bhk || undefined,
+        flat: supportsBhk ? {
           furnishing: form.furnishing || undefined,
-          rentPerMonth: form.flatRent ? parseInt(form.flatRent, 10) : undefined,
-          deposit: form.flatDeposit ? parseInt(form.flatDeposit, 10) : undefined,
           available: true,
-          pricingTiers: form.pricingTiers
-            .filter((t) => t.people || t.rent)
-            .map((t) => ({
-              people: t.people ? parseInt(t.people, 10) : undefined,
-              rentPerMonth: t.rent ? parseInt(t.rent, 10) : undefined,
-              deposit: t.deposit ? parseInt(t.deposit, 10) : undefined,
-              notes: t.notes || undefined,
-            })),
-        } : null,
+          bhkPricing,
+        } as any : null,
         room_types: form.kind === "pg" ? form.roomTypes.filter((r) => r.type || r.rentPerMonth) as any : null,
         included: form.included.length ? form.included : null,
         amenities: form.amenities.length ? form.amenities : null,
