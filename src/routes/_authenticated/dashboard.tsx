@@ -4,7 +4,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import {
   Home, Trash2, Plus, Users, ListChecks, User as UserIcon, Loader2,
-  CheckCircle2, Clock,
+  CheckCircle2, Clock, ShieldCheck, AlertTriangle,
 } from "lucide-react";
 import { Navbar } from "@/components/staywise/Navbar";
 import { Footer } from "@/components/staywise/Footer";
@@ -12,8 +12,10 @@ import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
 import { getMyListings, getMyIncomingLeads, deleteMyListing } from "@/lib/listings.functions";
+import { confirmBookingByOwner } from "@/lib/leads.functions";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { KIND_LABELS, KIND_PATHS } from "@/lib/types";
