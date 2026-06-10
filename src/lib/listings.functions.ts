@@ -409,16 +409,14 @@ export const adminGrantRole = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     await assertAdmin(context.supabase, context.userId);
     const admin = await adminClient();
-    // Find user by email via admin auth API
-    const { data: usersPage, error: listErr } = await admin.auth.admin.listUsers({ page: 1, perPage: 200 });
-    if (listErr) throw new Error(listErr.message);
-    const match = usersPage.users.find((u) => (u.email ?? "").toLowerCase() === data.email.toLowerCase());
-    if (!match) throw new Error(`No user found with email ${data.email}. Ask them to sign in once first.`);
+    const match = await findUserByEmail(admin, data.email);
+    if (!match) throw new Error(`No account exists for ${data.email}. Ask them to sign in with Google once at /auth, then grant the role.`);
     const { error } = await admin.from("user_roles")
       .insert({ user_id: match.id, role: data.role });
     if (error && !error.message.includes("duplicate")) throw new Error(error.message);
     return { ok: true, userId: match.id };
   });
+
 
 // ---------- Admin: revoke role from user by email ----------
 export const adminRevokeRole = createServerFn({ method: "POST" })
