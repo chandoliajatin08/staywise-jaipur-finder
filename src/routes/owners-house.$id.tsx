@@ -8,6 +8,7 @@ import { WhatsAppFab } from "@/components/staywise/WhatsAppFab";
 import { Breadcrumb } from "@/components/staywise/Breadcrumb";
 import {
   PhotosBlock, OverviewBlock, Section, Sidebar, NotFoundView,
+  BhkPricingBlock, AgreementBlock,
 } from "@/components/staywise/DetailParts";
 import { getListing } from "@/lib/listings.functions";
 import type { Listing } from "@/lib/types";
@@ -73,11 +74,21 @@ function OwnersHouseDetail() {
                 </div>
               </Section>
             )}
+            {listing.flat?.bhkPricing && listing.flat.bhkPricing.length > 0 && (
+              <Section title="Rent by BHK & Occupancy">
+                <BhkPricingBlock bhkPricing={listing.flat.bhkPricing} />
+              </Section>
+            )}
             {(listing.amenities ?? []).length > 0 && (
               <Section title="Amenities">
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                   {listing.amenities!.map((a) => <div key={a} className="rounded-lg ring-1 ring-border px-3 py-2.5 text-sm text-navy capitalize">{a}</div>)}
                 </div>
+              </Section>
+            )}
+            {listing.rules && (
+              <Section title="Agreement & Important Info">
+                <AgreementBlock rules={listing.rules} />
               </Section>
             )}
           </div>

@@ -123,18 +123,14 @@ export function OccupancyPricingTable({ tiers }: { tiers: NonNullable<Listing["f
         <thead>
           <tr className="text-left text-xs uppercase tracking-wider text-muted-foreground border-b border-border">
             <th className="py-2 pr-4">People</th>
-            <th className="py-2 pr-4">Rent / month</th>
-            <th className="py-2 pr-4">Deposit</th>
-            <th className="py-2">Notes</th>
+            <th className="py-2">Rent / month</th>
           </tr>
         </thead>
         <tbody>
           {tiers.map((t, i) => (
             <tr key={i} className="border-b border-border/60 last:border-0">
               <td className="py-2.5 pr-4 font-semibold text-navy">{t.people ?? "—"}</td>
-              <td className="py-2.5 pr-4 text-navy">{t.rentPerMonth != null ? `₹${t.rentPerMonth.toLocaleString("en-IN")}` : "—"}</td>
-              <td className="py-2.5 pr-4 text-navy">{t.deposit != null ? `₹${t.deposit.toLocaleString("en-IN")}` : "—"}</td>
-              <td className="py-2.5 text-muted-foreground">{t.notes ?? ""}</td>
+              <td className="py-2.5 text-navy">{t.rentPerMonth != null ? `₹${t.rentPerMonth.toLocaleString("en-IN")}` : "—"}</td>
             </tr>
           ))}
         </tbody>
@@ -142,6 +138,38 @@ export function OccupancyPricingTable({ tiers }: { tiers: NonNullable<Listing["f
     </div>
   );
 }
+
+export function BhkPricingBlock({ bhkPricing }: { bhkPricing: NonNullable<Listing["flat"]>["bhkPricing"] }) {
+  if (!bhkPricing || bhkPricing.length === 0) return null;
+  return (
+    <div className="space-y-4">
+      {bhkPricing.map((b, i) => (
+        <div key={i} className="rounded-xl ring-1 ring-border bg-background p-4">
+          <div className="flex flex-wrap items-center gap-2 mb-3">
+            <span className="rounded-full bg-indigo text-white px-3 py-1 text-xs font-semibold">{b.bhk ?? "Unit"}</span>
+            {b.negotiable && (
+              <span className="rounded-full bg-mint/10 text-mint ring-1 ring-mint/30 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider">
+                Negotiable
+              </span>
+            )}
+            {b.deposit != null && (
+              <span className="text-xs text-muted-foreground ml-auto">
+                Deposit: <span className="font-semibold text-navy">₹{b.deposit.toLocaleString("en-IN")}</span>
+              </span>
+            )}
+          </div>
+          <OccupancyPricingTable tiers={b.tiers} />
+          {b.negotiable && (
+            <p className="mt-3 text-xs text-muted-foreground">
+              Owner is open to discussing the price — mention your offer in the contact message.
+            </p>
+          )}
+        </div>
+      ))}
+    </div>
+  );
+}
+
 
 export function AgreementBlock({ rules }: { rules: Listing["rules"] }) {
   if (!rules) return null;
