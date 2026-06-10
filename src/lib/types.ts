@@ -5,6 +5,13 @@ export type ListedByKind = "owner" | "broker";
 export type ListingStatus = "pending" | "verified" | "rejected";
 export type Audience = "boys" | "girls" | "any";
 
+export interface OccupancyTier {
+  people?: number;
+  rentPerMonth?: number;
+  deposit?: number;
+  notes?: string;
+}
+
 export interface FlatDetails {
   bhk?: string;
   floorNumber?: number;
@@ -17,6 +24,7 @@ export interface FlatDetails {
   rentPerMonth?: number;
   deposit?: number;
   available?: boolean;
+  pricingTiers?: OccupancyTier[];
 }
 
 export interface RoomTypeRow {

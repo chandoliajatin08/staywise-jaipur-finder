@@ -29,8 +29,6 @@ export const Route = createFileRoute("/list-property")({
   component: ListPropertyGate,
 });
 
-const ADMIN_EMAIL = "chandoliajatin08@gmail.com";
-
 function ListPropertyGate() {
   const { user, isAdmin, isOwnerOrBroker, loading } = useAuth();
   const navigate = useNavigate();
@@ -46,42 +44,10 @@ function ListPropertyGate() {
     if (typeof window !== "undefined") navigate({ to: "/auth" as any });
     return null;
   }
-  if (isAdmin) return <ListPropertyPage />;
-  if (isOwnerOrBroker) return <ContactAdminScreen />;
-  // Plain users shouldn't reach here from nav, but if they do, send them home.
+  // Owners, brokers, and admins all submit through the same form.
+  if (isAdmin || isOwnerOrBroker) return <ListPropertyPage />;
   if (typeof window !== "undefined") navigate({ to: "/" });
   return null;
-}
-
-function ContactAdminScreen() {
-  const mailLink = `mailto:${ADMIN_EMAIL}?subject=${encodeURIComponent("List my property on StayWise")}&body=${encodeURIComponent("Hi,\n\nI want to list my property on StayWise. Here are the details:\n\nProperty type:\nLocality:\nContact number:\n\nThanks.")}`;
-  return (
-    <div className="min-h-screen flex flex-col bg-background">
-      <Navbar />
-      <main className="flex-1 flex items-center justify-center px-4 py-12">
-        <div className="max-w-lg w-full rounded-2xl bg-white ring-1 ring-border p-8 text-center shadow-sm">
-          <div className="w-14 h-14 rounded-2xl bg-indigo/10 flex items-center justify-center mx-auto">
-            <Home className="w-7 h-7 text-indigo" />
-          </div>
-          <h1 className="mt-5 text-2xl font-bold text-navy">Ready to list your property?</h1>
-          <p className="mt-3 text-sm text-muted-foreground">
-            Every StayWise listing is verified by our team before going live. Share your property details with us directly —
-            we'll review and publish it for you.
-          </p>
-          <div className="mt-6">
-            <a href={mailLink}>
-              <Button className="w-full bg-indigo hover:bg-indigo/90 text-white h-11">Email admin to list your property</Button>
-            </a>
-          </div>
-          <p className="mt-5 text-xs text-muted-foreground">
-            Or write directly to <a className="text-indigo font-medium" href={`mailto:${ADMIN_EMAIL}`}>{ADMIN_EMAIL}</a>
-          </p>
-        </div>
-      </main>
-      <Footer />
-      <WhatsAppFab />
-    </div>
-  );
 }
 
 
@@ -94,6 +60,8 @@ const INCLUDED_OPTIONS = ["wifi", "water", "electricity", "meals", "cleaning", "
 const MAX_PHOTOS = 15;
 const MIN_PHOTOS = 4;
 const MAX_VIDEO_MB = 30;
+
+interface OccupancyTierForm { people: string; rent: string; deposit: string; notes: string }
 
 interface FormState {
   role: ListedByKind | null;
@@ -113,10 +81,16 @@ interface FormState {
   furnishing: string;
   flatRent: string;
   flatDeposit: string;
+  pricingTiers: OccupancyTierForm[];
   // pg
   roomTypes: RoomTypeRow[];
   included: string[];
   amenities: string[];
+  // agreement
+  agreementDuration: string;
+  lockIn: string;
+  noticePeriod: string;
+  termsNotes: string;
   agreed: boolean;
   // media
   photos: File[];
@@ -128,8 +102,10 @@ const initialForm: FormState = {
   name: "", address: "", locality: "", pincode: "", audience: "", mapsUrl: "",
   startingPrice: "", ownerLivesHere: false,
   bhk: "", furnishing: "", flatRent: "", flatDeposit: "",
+  pricingTiers: [{ people: "", rent: "", deposit: "", notes: "" }],
   roomTypes: [{}],
   included: [], amenities: [],
+  agreementDuration: "", lockIn: "", noticePeriod: "", termsNotes: "",
   agreed: false,
   photos: [], video: null,
 };
@@ -216,10 +192,26 @@ function ListPropertyPage() {
           rentPerMonth: form.flatRent ? parseInt(form.flatRent, 10) : undefined,
           deposit: form.flatDeposit ? parseInt(form.flatDeposit, 10) : undefined,
           available: true,
+          pricingTiers: form.pricingTiers
+            .filter((t) => t.people || t.rent)
+            .map((t) => ({
+              people: t.people ? parseInt(t.people, 10) : undefined,
+              rentPerMonth: t.rent ? parseInt(t.rent, 10) : undefined,
+              deposit: t.deposit ? parseInt(t.deposit, 10) : undefined,
+              notes: t.notes || undefined,
+            })),
         } : null,
         room_types: form.kind === "pg" ? form.roomTypes.filter((r) => r.type || r.rentPerMonth) as any : null,
         included: form.included.length ? form.included : null,
         amenities: form.amenities.length ? form.amenities : null,
+        rules: (form.agreementDuration || form.lockIn || form.noticePeriod || form.termsNotes) ? {
+          agreementDuration: form.agreementDuration || undefined,
+          noticePeriod: form.noticePeriod || undefined,
+          custom: [
+            ...(form.lockIn ? [`Lock-in: ${form.lockIn}`] : []),
+            ...(form.termsNotes ? [form.termsNotes] : []),
+          ],
+        } : null,
       } });
 
       // Upload photos
@@ -349,6 +341,27 @@ function ListPropertyPage() {
               <div><Label>Rent / month (₹) *</Label><Input type="number" value={form.flatRent} onChange={(e) => set("flatRent", e.target.value)} className="mt-1.5" /></div>
               <div><Label>Security Deposit (₹)</Label><Input type="number" value={form.flatDeposit} onChange={(e) => set("flatDeposit", e.target.value)} className="mt-1.5" /></div>
             </div>
+
+            <div className="mt-5 rounded-xl bg-background ring-1 ring-border p-4">
+              <div className="flex items-center justify-between mb-2">
+                <div>
+                  <div className="text-sm font-semibold text-navy">Pricing by occupancy</div>
+                  <div className="text-xs text-muted-foreground">e.g. 6 people in a 3BHK → ₹X / person / month. Set what you want to charge per group size.</div>
+                </div>
+              </div>
+              <div className="space-y-2">
+                {form.pricingTiers.map((t, i) => (
+                  <div key={i} className="grid grid-cols-2 sm:grid-cols-5 gap-2 items-end">
+                    <div><Label className="text-xs"># People</Label><Input type="number" min={1} value={t.people} onChange={(e) => set("pricingTiers", form.pricingTiers.map((x, j) => j === i ? { ...x, people: e.target.value } : x))} className="mt-1" placeholder="6" /></div>
+                    <div><Label className="text-xs">Rent ₹/mo</Label><Input type="number" value={t.rent} onChange={(e) => set("pricingTiers", form.pricingTiers.map((x, j) => j === i ? { ...x, rent: e.target.value } : x))} className="mt-1" placeholder="30000" /></div>
+                    <div><Label className="text-xs">Deposit</Label><Input type="number" value={t.deposit} onChange={(e) => set("pricingTiers", form.pricingTiers.map((x, j) => j === i ? { ...x, deposit: e.target.value } : x))} className="mt-1" /></div>
+                    <div className="sm:col-span-1"><Label className="text-xs">Notes</Label><Input value={t.notes} onChange={(e) => set("pricingTiers", form.pricingTiers.map((x, j) => j === i ? { ...x, notes: e.target.value } : x))} className="mt-1" placeholder="incl. wifi" /></div>
+                    <Button type="button" variant="outline" size="icon" onClick={() => set("pricingTiers", form.pricingTiers.filter((_, j) => j !== i))} disabled={form.pricingTiers.length === 1}><Trash2 className="w-4 h-4 text-destructive" /></Button>
+                  </div>
+                ))}
+                <Button type="button" variant="outline" size="sm" onClick={() => set("pricingTiers", [...form.pricingTiers, { people: "", rent: "", deposit: "", notes: "" }])}><Plus className="w-4 h-4 mr-1" /> Add occupancy tier</Button>
+              </div>
+            </div>
           </Card>
         )}
 
@@ -444,7 +457,29 @@ function ListPropertyPage() {
           </div>
         </Card>
 
-        <Card title="7. Confirm">
+        <Card title="7. Agreement & important info">
+          <div className="grid sm:grid-cols-3 gap-3">
+            <div>
+              <Label>Agreement duration</Label>
+              <Input value={form.agreementDuration} onChange={(e) => set("agreementDuration", e.target.value)} className="mt-1.5" placeholder="11 months" />
+            </div>
+            <div>
+              <Label>Lock-in period</Label>
+              <Input value={form.lockIn} onChange={(e) => set("lockIn", e.target.value)} className="mt-1.5" placeholder="3 months" />
+            </div>
+            <div>
+              <Label>Notice period</Label>
+              <Input value={form.noticePeriod} onChange={(e) => set("noticePeriod", e.target.value)} className="mt-1.5" placeholder="1 month" />
+            </div>
+            <div className="sm:col-span-3">
+              <Label>Other terms users must know</Label>
+              <Textarea value={form.termsNotes} onChange={(e) => set("termsNotes", e.target.value)} className="mt-1.5" rows={4} placeholder="Police verification required, registered rent agreement, society NOC, maintenance charges, etc." />
+            </div>
+          </div>
+          <p className="mt-3 text-xs text-muted-foreground">This information will be visible to users on your listing page so they know the terms before contacting you.</p>
+        </Card>
+
+        <Card title="8. Confirm">
           <label className="flex items-start gap-2 text-sm">
             <Checkbox checked={form.agreed} onCheckedChange={(c) => set("agreed", !!c)} className="mt-0.5" />
             <span>I agree to pay <strong>₹2,000 commission</strong> to StayWise only when a tenant joins through this listing. There is no fee for listing or for unsuccessful leads.</span>
