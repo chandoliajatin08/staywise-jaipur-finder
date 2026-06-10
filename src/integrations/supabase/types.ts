@@ -14,16 +14,297 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      leads: {
+        Row: {
+          created_at: string
+          deal_id: string
+          id: string
+          listing_id: string
+          name: string
+          phone: string
+          requester_id: string
+        }
+        Insert: {
+          created_at?: string
+          deal_id: string
+          id?: string
+          listing_id: string
+          name: string
+          phone: string
+          requester_id: string
+        }
+        Update: {
+          created_at?: string
+          deal_id?: string
+          id?: string
+          listing_id?: string
+          name?: string
+          phone?: string
+          requester_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "leads_listing_id_fkey"
+            columns: ["listing_id"]
+            isOneToOne: false
+            referencedRelation: "listings"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      listing_photos: {
+        Row: {
+          category: string | null
+          created_at: string
+          id: string
+          listing_id: string
+          sort_order: number
+          storage_path: string
+        }
+        Insert: {
+          category?: string | null
+          created_at?: string
+          id?: string
+          listing_id: string
+          sort_order?: number
+          storage_path: string
+        }
+        Update: {
+          category?: string | null
+          created_at?: string
+          id?: string
+          listing_id?: string
+          sort_order?: number
+          storage_path?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "listing_photos_listing_id_fkey"
+            columns: ["listing_id"]
+            isOneToOne: false
+            referencedRelation: "listings"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      listing_videos: {
+        Row: {
+          created_at: string
+          id: string
+          listing_id: string
+          storage_path: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          listing_id: string
+          storage_path: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          listing_id?: string
+          storage_path?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "listing_videos_listing_id_fkey"
+            columns: ["listing_id"]
+            isOneToOne: false
+            referencedRelation: "listings"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      listings: {
+        Row: {
+          address: string | null
+          agency_name: string | null
+          agreement: Json | null
+          amenities: string[] | null
+          amenity_details: Json | null
+          audience: Database["public"]["Enums"]["audience_kind"] | null
+          available_spaces: string[] | null
+          created_at: string
+          extra_charges: string[] | null
+          flat: Json | null
+          food: Json | null
+          id: string
+          included: string[] | null
+          kind: Database["public"]["Enums"]["property_kind"]
+          listed_by_kind: Database["public"]["Enums"]["listed_by_kind"]
+          locality: string | null
+          maps_url: string | null
+          name: string | null
+          owner_id: string
+          owner_lives_here: boolean | null
+          owner_spaces: Json | null
+          pincode: string | null
+          rera: string | null
+          room_types: Json | null
+          rules: Json | null
+          starting_price: number | null
+          status: Database["public"]["Enums"]["listing_status"]
+          updated_at: string
+        }
+        Insert: {
+          address?: string | null
+          agency_name?: string | null
+          agreement?: Json | null
+          amenities?: string[] | null
+          amenity_details?: Json | null
+          audience?: Database["public"]["Enums"]["audience_kind"] | null
+          available_spaces?: string[] | null
+          created_at?: string
+          extra_charges?: string[] | null
+          flat?: Json | null
+          food?: Json | null
+          id?: string
+          included?: string[] | null
+          kind: Database["public"]["Enums"]["property_kind"]
+          listed_by_kind: Database["public"]["Enums"]["listed_by_kind"]
+          locality?: string | null
+          maps_url?: string | null
+          name?: string | null
+          owner_id: string
+          owner_lives_here?: boolean | null
+          owner_spaces?: Json | null
+          pincode?: string | null
+          rera?: string | null
+          room_types?: Json | null
+          rules?: Json | null
+          starting_price?: number | null
+          status?: Database["public"]["Enums"]["listing_status"]
+          updated_at?: string
+        }
+        Update: {
+          address?: string | null
+          agency_name?: string | null
+          agreement?: Json | null
+          amenities?: string[] | null
+          amenity_details?: Json | null
+          audience?: Database["public"]["Enums"]["audience_kind"] | null
+          available_spaces?: string[] | null
+          created_at?: string
+          extra_charges?: string[] | null
+          flat?: Json | null
+          food?: Json | null
+          id?: string
+          included?: string[] | null
+          kind?: Database["public"]["Enums"]["property_kind"]
+          listed_by_kind?: Database["public"]["Enums"]["listed_by_kind"]
+          locality?: string | null
+          maps_url?: string | null
+          name?: string | null
+          owner_id?: string
+          owner_lives_here?: boolean | null
+          owner_spaces?: Json | null
+          pincode?: string | null
+          rera?: string | null
+          room_types?: Json | null
+          rules?: Json | null
+          starting_price?: number | null
+          status?: Database["public"]["Enums"]["listing_status"]
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          avatar_url: string | null
+          created_at: string
+          display_name: string | null
+          id: string
+          phone: string | null
+          updated_at: string
+        }
+        Insert: {
+          avatar_url?: string | null
+          created_at?: string
+          display_name?: string | null
+          id: string
+          phone?: string | null
+          updated_at?: string
+        }
+        Update: {
+          avatar_url?: string | null
+          created_at?: string
+          display_name?: string | null
+          id?: string
+          phone?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      user_roles: {
+        Row: {
+          created_at: string
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
+      wishlist: {
+        Row: {
+          created_at: string
+          id: string
+          listing_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          listing_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          listing_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "wishlist_listing_id_fkey"
+            columns: ["listing_id"]
+            isOneToOne: false
+            referencedRelation: "listings"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "user" | "owner" | "broker" | "admin"
+      audience_kind: "boys" | "girls" | "any"
+      listed_by_kind: "owner" | "broker"
+      listing_status: "pending" | "verified" | "rejected"
+      property_kind: "pg" | "owners-house" | "flat" | "room"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +431,12 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["user", "owner", "broker", "admin"],
+      audience_kind: ["boys", "girls", "any"],
+      listed_by_kind: ["owner", "broker"],
+      listing_status: ["pending", "verified", "rejected"],
+      property_kind: ["pg", "owners-house", "flat", "room"],
+    },
   },
 } as const
