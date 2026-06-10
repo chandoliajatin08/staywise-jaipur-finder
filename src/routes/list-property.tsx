@@ -30,7 +30,6 @@ export const Route = createFileRoute("/list-property")({
 });
 
 const ADMIN_EMAIL = "chandoliajatin08@gmail.com";
-const ADMIN_WHATSAPP = "919876543210"; // placeholder — update with your real WhatsApp number
 
 function ListPropertyGate() {
   const { user, isAdmin, isOwnerOrBroker, loading } = useAuth();
