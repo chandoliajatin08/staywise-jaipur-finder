@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import {
   Search,
   ShieldCheck,
@@ -11,10 +11,7 @@ import {
   ArrowRight,
   Camera,
   Lock,
-  IndianRupee,
-  Handshake,
-  ClipboardList,
-  BadgeCheck,
+  MapPin,
 } from "lucide-react";
 import { Navbar } from "@/components/staywise/Navbar";
 import { Footer } from "@/components/staywise/Footer";
@@ -28,16 +25,15 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Slider } from "@/components/ui/slider";
 import { useState } from "react";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "StayWise — Find Your Stay in Jaipur" },
-      { name: "description", content: "Verified PGs, flats and rooms in Jaipur from owners and brokers. Real photos, Deal-ID protected contact." },
-      { property: "og:title", content: "StayWise — Find Your Stay in Jaipur" },
-      { property: "og:description", content: "Verified PGs, flats and rooms in Jaipur from owners and brokers." },
+      { title: "StayWise — Verified PGs, Flats & Rooms in Jaipur" },
+      { name: "description", content: "Browse verified PGs, flats and rooms in Jaipur. Real photos, real details, Deal-ID protected contact." },
+      { property: "og:title", content: "StayWise — Verified Stays in Jaipur" },
+      { property: "og:description", content: "Verified PGs, flats and rooms in Jaipur." },
     ],
   }),
   component: Landing,
@@ -51,7 +47,6 @@ function Landing() {
         <Hero />
         <HowItWorks />
         <PropertyTypes />
-        <ForOwnersBrokers />
       </main>
       <Footer />
       <WhatsAppFab />
@@ -59,76 +54,121 @@ function Landing() {
   );
 }
 
+const KIND_TABS = [
+  { id: "all", label: "All" },
+  { id: "pg", label: "PG" },
+  { id: "flat", label: "Flat" },
+  { id: "owners-house", label: "Owner's House" },
+  { id: "room", label: "Room-Kitchen" },
+] as const;
+
+const BUDGET_OPTIONS = [
+  { value: "5000", label: "Up to ₹5,000" },
+  { value: "10000", label: "Up to ₹10,000" },
+  { value: "15000", label: "Up to ₹15,000" },
+  { value: "25000", label: "Up to ₹25,000" },
+  { value: "50000", label: "Up to ₹50,000" },
+];
+
 function Hero() {
-  const [budget, setBudget] = useState<number>(15000);
+  const navigate = useNavigate();
+  const [kind, setKind] = useState<(typeof KIND_TABS)[number]["id"]>("all");
+  const [locality, setLocality] = useState("");
+  const [budget, setBudget] = useState("");
+
+  const submit = () => {
+    const params = new URLSearchParams();
+    if (kind !== "all") params.set("kind", kind);
+    if (locality.trim()) params.set("q", locality.trim());
+    if (budget) params.set("maxBudget", budget);
+    navigate({ to: "/search", search: Object.fromEntries(params) as any });
+  };
+
   return (
     <section className="relative overflow-hidden bg-gradient-to-br from-navy via-navy to-indigo text-white">
-      <div className="absolute inset-0 opacity-20 pointer-events-none"
-        style={{ backgroundImage: "radial-gradient(circle at 20% 20%, white 0, transparent 40%), radial-gradient(circle at 80% 60%, white 0, transparent 35%)" }} />
-      <div className="relative mx-auto max-w-7xl px-4 sm:px-6 pt-16 pb-24 sm:pt-24 sm:pb-32">
+      <div
+        className="absolute inset-0 opacity-25 pointer-events-none"
+        style={{
+          backgroundImage:
+            "radial-gradient(circle at 18% 22%, white 0, transparent 38%), radial-gradient(circle at 82% 65%, white 0, transparent 32%)",
+        }}
+      />
+      <div className="relative mx-auto max-w-7xl px-4 sm:px-6 pt-16 pb-28 sm:pt-24 sm:pb-36">
         <div className="max-w-3xl">
           <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-medium ring-1 ring-white/20">
             <span className="w-1.5 h-1.5 rounded-full bg-mint" /> Only for Jaipur
           </span>
           <h1 className="mt-5 text-4xl sm:text-5xl md:text-6xl font-extrabold tracking-tight leading-[1.05]">
-            Find Your PG, Flat or Room in Jaipur
+            Find your next stay in Jaipur
           </h1>
           <p className="mt-5 text-base sm:text-lg text-white/80 max-w-2xl">
-            Verified listings from owners and brokers. Real photos, real details, Deal-ID protected contact.
+            Every listing is hand-verified. Browse genuine PGs, flats and rooms with real photos and Deal-ID protected contact.
           </p>
         </div>
 
-        {/* Search card */}
-        <div className="mt-10 rounded-2xl bg-white text-foreground shadow-2xl p-4 sm:p-5 grid gap-3 md:grid-cols-12 md:items-end">
-          <div className="md:col-span-4">
-            <label className="text-xs font-medium text-muted-foreground">Locality</label>
-            <div className="relative mt-1">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-              <Input placeholder="Search locality in Jaipur..." className="pl-9 h-11" />
+        {/* 99acres-style tabbed search card */}
+        <div className="mt-10 max-w-5xl">
+          <div className="flex flex-wrap gap-1 px-2">
+            {KIND_TABS.map((t) => (
+              <button
+                key={t.id}
+                onClick={() => setKind(t.id)}
+                className={`px-4 py-2.5 text-sm font-semibold rounded-t-lg transition-colors ${
+                  kind === t.id
+                    ? "bg-white text-navy"
+                    : "bg-white/10 text-white hover:bg-white/15"
+                }`}
+              >
+                {t.label}
+              </button>
+            ))}
+          </div>
+
+          <div className="rounded-2xl rounded-tl-none bg-white text-foreground shadow-2xl p-4 sm:p-5 grid gap-3 md:grid-cols-12 md:items-end">
+            <div className="md:col-span-6">
+              <label className="text-xs font-medium text-muted-foreground">Locality / area</label>
+              <div className="relative mt-1">
+                <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                <Input
+                  value={locality}
+                  onChange={(e) => setLocality(e.target.value)}
+                  placeholder='Try "Vaishali Nagar", "Malviya Nagar"...'
+                  className="pl-9 h-12 text-base"
+                  onKeyDown={(e) => { if (e.key === "Enter") submit(); }}
+                />
+              </div>
             </div>
-          </div>
-          <div className="md:col-span-3">
-            <label className="text-xs font-medium text-muted-foreground">Type</label>
-            <Select>
-              <SelectTrigger className="h-11 mt-1">
-                <SelectValue placeholder="PG / Flat / Room-Kitchen" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="pg">PG</SelectItem>
-                <SelectItem value="flat">Flat</SelectItem>
-                <SelectItem value="room">Room-Kitchen</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-          <div className="md:col-span-3">
-            <div className="flex items-center justify-between">
-              <label className="text-xs font-medium text-muted-foreground">Budget</label>
-              <span className="text-xs font-semibold text-navy">₹{budget.toLocaleString("en-IN")}</span>
+            <div className="md:col-span-3">
+              <label className="text-xs font-medium text-muted-foreground">Max budget</label>
+              <Select value={budget} onValueChange={setBudget}>
+                <SelectTrigger className="h-12 mt-1">
+                  <SelectValue placeholder="Any budget" />
+                </SelectTrigger>
+                <SelectContent>
+                  {BUDGET_OPTIONS.map((b) => (
+                    <SelectItem key={b.value} value={b.value}>{b.label}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
-            <Slider
-              value={[budget]}
-              max={50000}
-              step={500}
-              onValueChange={(v) => setBudget(v[0])}
-              className="mt-3"
-            />
-          </div>
-          <div className="md:col-span-2">
-            <Link to="/search" className="block">
-              <Button className="w-full h-11 bg-orange hover:bg-orange/90 text-white font-semibold">
+            <div className="md:col-span-3">
+              <Button
+                onClick={submit}
+                className="w-full h-12 bg-orange hover:bg-orange/90 text-white font-semibold text-base"
+              >
                 <Search className="w-4 h-4 mr-2" /> Search
               </Button>
-            </Link>
+            </div>
           </div>
         </div>
 
         {/* Trust pills */}
         <div className="mt-8 flex flex-wrap gap-3">
           {[
-            { icon: ShieldCheck, label: "Verified Photos" },
-            { icon: Video, label: "Video Tours" },
-            { icon: KeyRound, label: "Deal-ID Protected" },
-            { icon: Users, label: "Owner & Broker Listings" },
+            { icon: ShieldCheck, label: "Admin-verified listings" },
+            { icon: Video, label: "Real photos & video" },
+            { icon: KeyRound, label: "Deal-ID protected" },
+            { icon: Users, label: "Owners & verified brokers" },
           ].map(({ icon: Icon, label }) => (
             <div key={label} className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-sm ring-1 ring-white/15">
               <Icon className="w-4 h-4 text-mint" /> {label}
@@ -143,8 +183,8 @@ function Hero() {
 function HowItWorks() {
   const steps = [
     { icon: Search, title: "Search", desc: "Pick locality, budget and property type." },
-    { icon: Camera, title: "Explore", desc: "See real photos and videos uploaded by the owner or broker directly." },
-    { icon: Lock, title: "Connect Safely", desc: "Request contact and get a Deal ID — every connection is logged and traceable." },
+    { icon: Camera, title: "Explore", desc: "See real photos and videos of every verified listing." },
+    { icon: Lock, title: "Connect Safely", desc: "Get a Deal ID — every contact is logged and traceable." },
   ];
   return (
     <section className="py-20 sm:py-24">
@@ -174,40 +214,16 @@ function HowItWorks() {
 
 function PropertyTypes() {
   const types = [
-    {
-      icon: Home,
-      tone: "bg-indigo/10 text-indigo",
-      title: "PG",
-      desc: "Managed paying guest accommodation. Meals, rules and care included.",
-      cta: "Browse PGs",
-    },
-    {
-      icon: Users,
-      tone: "bg-mint/10 text-mint",
-      title: "Owner's House",
-      desc: "Live in a portion or room inside an owner's home. Family environment.",
-      cta: "Browse Owner's Houses",
-    },
-    {
-      icon: Building2,
-      tone: "bg-orange/10 text-orange",
-      title: "Flat",
-      desc: "Independent flat. Full privacy, your own space.",
-      cta: "Browse Flats",
-    },
-    {
-      icon: ChefHat,
-      tone: "bg-navy/10 text-navy",
-      title: "Room with Kitchen",
-      desc: "Single room with attached or shared kitchen access.",
-      cta: "Browse Rooms",
-    },
+    { icon: Home, tone: "bg-indigo/10 text-indigo", title: "PG", desc: "Managed paying guest accommodation. Meals, rules and care included.", cta: "Browse PGs" },
+    { icon: Users, tone: "bg-mint/10 text-mint", title: "Owner's House", desc: "Live in a portion or room inside an owner's home. Family environment.", cta: "Browse Owner's Houses" },
+    { icon: Building2, tone: "bg-orange/10 text-orange", title: "Flat", desc: "Independent flat. Full privacy, your own space.", cta: "Browse Flats" },
+    { icon: ChefHat, tone: "bg-navy/10 text-navy", title: "Room with Kitchen", desc: "Single room with attached or shared kitchen access.", cta: "Browse Rooms" },
   ];
   return (
     <section className="py-20 sm:py-24 bg-white">
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <div className="max-w-2xl">
-          <h2 className="text-3xl sm:text-4xl font-bold text-navy tracking-tight">What Are You Looking For?</h2>
+          <h2 className="text-3xl sm:text-4xl font-bold text-navy tracking-tight">What are you looking for?</h2>
           <p className="mt-3 text-muted-foreground">Four property types. All in Jaipur.</p>
         </div>
 
@@ -230,75 +246,3 @@ function PropertyTypes() {
   );
 }
 
-function ForOwnersBrokers() {
-  return (
-    <section id="list" className="py-20 sm:py-24 bg-background">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 grid gap-10 lg:grid-cols-2 lg:gap-16 items-start">
-        <div>
-          <h2 className="text-3xl sm:text-4xl font-bold text-navy tracking-tight">
-            Owner or Broker? List Here.
-          </h2>
-          <p className="mt-4 text-muted-foreground max-w-xl">
-            Both are welcome. Upload your property details, photos and video. We connect you with genuine tenants in Jaipur.
-          </p>
-
-          <div className="mt-8 grid gap-6 sm:grid-cols-2">
-            <div className="rounded-2xl bg-white ring-1 ring-border p-6">
-              <div className="inline-flex items-center gap-2 rounded-full bg-mint/10 text-mint px-3 py-1 text-xs font-semibold">
-                <Home className="w-3.5 h-3.5" /> FOR OWNERS
-              </div>
-              <ul className="mt-4 space-y-3 text-sm">
-                <li className="flex gap-2.5"><Home className="w-4 h-4 text-mint mt-0.5" /> List your property directly</li>
-                <li className="flex gap-2.5"><Camera className="w-4 h-4 text-mint mt-0.5" /> Upload photos and video</li>
-                <li className="flex gap-2.5"><IndianRupee className="w-4 h-4 text-mint mt-0.5" /> Free to list</li>
-                <li className="flex gap-2.5"><Lock className="w-4 h-4 text-mint mt-0.5" /> ₹2,000 only when tenant joins</li>
-              </ul>
-            </div>
-
-            <div className="rounded-2xl bg-white ring-1 ring-border p-6">
-              <div className="inline-flex items-center gap-2 rounded-full bg-indigo/10 text-indigo px-3 py-1 text-xs font-semibold">
-                <Handshake className="w-3.5 h-3.5" /> FOR BROKERS
-              </div>
-              <ul className="mt-4 space-y-3 text-sm">
-                <li className="flex gap-2.5"><Handshake className="w-4 h-4 text-indigo mt-0.5" /> List multiple properties</li>
-                <li className="flex gap-2.5"><ClipboardList className="w-4 h-4 text-indigo mt-0.5" /> One dashboard for all leads</li>
-                <li className="flex gap-2.5"><IndianRupee className="w-4 h-4 text-indigo mt-0.5" /> ₹2,000 per successful join</li>
-                <li className="flex gap-2.5"><BadgeCheck className="w-4 h-4 text-indigo mt-0.5" /> Verified Broker badge with RERA</li>
-              </ul>
-            </div>
-          </div>
-
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Link to="/list-property"><Button className="bg-orange hover:bg-orange/90 text-white">List as Owner</Button></Link>
-            <Link to="/list-property"><Button variant="outline" className="border-navy text-navy hover:bg-navy hover:text-white">List as Broker</Button></Link>
-          </div>
-        </div>
-
-        <div className="rounded-3xl bg-navy text-white p-8 sm:p-10 shadow-xl">
-          <div className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold ring-1 ring-white/20">
-            <KeyRound className="w-3.5 h-3.5 text-mint" /> Deal-ID Protected
-          </div>
-          <h3 className="mt-5 text-2xl font-bold">Commission is simple</h3>
-          <ol className="mt-6 space-y-4">
-            {[
-              "List for free",
-              "Tenant contacts via StayWise",
-              "Deal ID is generated",
-              "Tenant joins → you pay ₹2,000",
-            ].map((step, i) => (
-              <li key={step} className="flex items-start gap-3">
-                <span className="flex-shrink-0 w-7 h-7 rounded-full bg-indigo text-white text-sm font-semibold flex items-center justify-center">
-                  {i + 1}
-                </span>
-                <span className="text-white/90 pt-0.5">{step}</span>
-              </li>
-            ))}
-          </ol>
-          <div className="mt-8 rounded-xl bg-mint/15 ring-1 ring-mint/30 p-4 text-mint font-semibold text-sm">
-            No join = No charge.
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}
