@@ -20,20 +20,27 @@ export function DealIdModal({
   const submit = useServerFn(submitLead);
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
+  const [message, setMessage] = useState("");
   const [agreed, setAgreed] = useState(false);
   const [dealId, setDealId] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [loading, setLoading] = useState(false);
 
-  const reset = () => { setName(""); setPhone(""); setAgreed(false); setDealId(null); setCopied(false); };
+  const reset = () => { setName(""); setPhone(""); setMessage(""); setAgreed(false); setDealId(null); setCopied(false); };
 
   const onSubmit = async () => {
     if (!user) { navigate({ to: "/auth" }); return; }
     if (!/^[6-9]\d{9}$/.test(phone.trim())) { toast.error("Enter a valid 10-digit Indian mobile"); return; }
     setLoading(true);
     try {
-      const res = await submit({ data: { listing_id: listingId, name: name.trim(), phone: phone.trim() } });
+      const res = await submit({ data: {
+        listing_id: listingId,
+        name: name.trim(),
+        phone: phone.trim(),
+        message: message.trim() || undefined,
+      } });
       setDealId(res.deal_id);
+      toast.success("Sent to StayWise admin. They'll connect you with the owner.");
     } catch (e: any) {
       toast.error(e?.message ?? "Failed to submit");
     } finally { setLoading(false); }
