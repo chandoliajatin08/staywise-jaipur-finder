@@ -186,7 +186,7 @@ export const getMyIncomingLeads = createServerFn({ method: "GET" })
   .handler(async ({ context }) => {
     const { data, error } = await context.supabase
       .from("leads")
-      .select("id, deal_id, name, phone, created_at, listing_id, listings!inner(name, owner_id)")
+      .select("id, deal_id, name, phone, message, status, admin_verified_at, requester_confirmed_booking, owner_confirmed_booking, booking_confirmed_at, created_at, listing_id, listings!inner(name, owner_id)")
       .eq("listings.owner_id", context.userId)
       .order("created_at", { ascending: false });
     if (error) throw new Error(error.message);
