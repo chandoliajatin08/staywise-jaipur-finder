@@ -539,7 +539,11 @@ export const adminUpdateLead = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     await assertAdmin(context.supabase, context.userId);
     const admin = await adminClient();
-    const patch: Record<string, unknown> = {};
+    const patch: {
+      status?: string;
+      admin_verified_at?: string | null;
+      admin_notes?: string;
+    } = {};
     switch (data.action) {
       case "verify":
         patch.status = "admin_verified";
