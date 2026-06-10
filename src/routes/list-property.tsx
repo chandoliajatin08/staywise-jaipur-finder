@@ -192,10 +192,26 @@ function ListPropertyPage() {
           rentPerMonth: form.flatRent ? parseInt(form.flatRent, 10) : undefined,
           deposit: form.flatDeposit ? parseInt(form.flatDeposit, 10) : undefined,
           available: true,
+          pricingTiers: form.pricingTiers
+            .filter((t) => t.people || t.rent)
+            .map((t) => ({
+              people: t.people ? parseInt(t.people, 10) : undefined,
+              rentPerMonth: t.rent ? parseInt(t.rent, 10) : undefined,
+              deposit: t.deposit ? parseInt(t.deposit, 10) : undefined,
+              notes: t.notes || undefined,
+            })),
         } : null,
         room_types: form.kind === "pg" ? form.roomTypes.filter((r) => r.type || r.rentPerMonth) as any : null,
         included: form.included.length ? form.included : null,
         amenities: form.amenities.length ? form.amenities : null,
+        rules: (form.agreementDuration || form.lockIn || form.noticePeriod || form.termsNotes) ? {
+          agreementDuration: form.agreementDuration || undefined,
+          noticePeriod: form.noticePeriod || undefined,
+          custom: [
+            ...(form.lockIn ? [`Lock-in: ${form.lockIn}`] : []),
+            ...(form.termsNotes ? [form.termsNotes] : []),
+          ],
+        } : null,
       } });
 
       // Upload photos
