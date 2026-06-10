@@ -8,7 +8,7 @@ import { WhatsAppFab } from "@/components/staywise/WhatsAppFab";
 import { Breadcrumb } from "@/components/staywise/Breadcrumb";
 import {
   PhotosBlock, OverviewBlock, Section, Sidebar, NotFoundView,
-  OccupancyPricingTable, AgreementBlock,
+  OccupancyPricingTable, AgreementBlock, BhkPricingBlock,
 } from "@/components/staywise/DetailParts";
 import { getListing } from "@/lib/listings.functions";
 import type { Listing } from "@/lib/types";
