@@ -17,6 +17,8 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as PgIdRouteImport } from './routes/pg.$id'
 import { Route as OwnersHouseIdRouteImport } from './routes/owners-house.$id'
 import { Route as FlatIdRouteImport } from './routes/flat.$id'
+import { Route as AuthenticatedWishlistRouteImport } from './routes/_authenticated/wishlist'
+import { Route as AuthenticatedMyDealsRouteImport } from './routes/_authenticated/my-deals'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 
@@ -59,6 +61,16 @@ const FlatIdRoute = FlatIdRouteImport.update({
   path: '/flat/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedWishlistRoute = AuthenticatedWishlistRouteImport.update({
+  id: '/wishlist',
+  path: '/wishlist',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedMyDealsRoute = AuthenticatedMyDealsRouteImport.update({
+  id: '/my-deals',
+  path: '/my-deals',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
@@ -77,6 +89,8 @@ export interface FileRoutesByFullPath {
   '/search': typeof SearchRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
+  '/my-deals': typeof AuthenticatedMyDealsRoute
+  '/wishlist': typeof AuthenticatedWishlistRoute
   '/flat/$id': typeof FlatIdRoute
   '/owners-house/$id': typeof OwnersHouseIdRoute
   '/pg/$id': typeof PgIdRoute
@@ -88,6 +102,8 @@ export interface FileRoutesByTo {
   '/search': typeof SearchRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
+  '/my-deals': typeof AuthenticatedMyDealsRoute
+  '/wishlist': typeof AuthenticatedWishlistRoute
   '/flat/$id': typeof FlatIdRoute
   '/owners-house/$id': typeof OwnersHouseIdRoute
   '/pg/$id': typeof PgIdRoute
@@ -101,6 +117,8 @@ export interface FileRoutesById {
   '/search': typeof SearchRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
+  '/_authenticated/my-deals': typeof AuthenticatedMyDealsRoute
+  '/_authenticated/wishlist': typeof AuthenticatedWishlistRoute
   '/flat/$id': typeof FlatIdRoute
   '/owners-house/$id': typeof OwnersHouseIdRoute
   '/pg/$id': typeof PgIdRoute
@@ -114,6 +132,8 @@ export interface FileRouteTypes {
     | '/search'
     | '/admin'
     | '/dashboard'
+    | '/my-deals'
+    | '/wishlist'
     | '/flat/$id'
     | '/owners-house/$id'
     | '/pg/$id'
@@ -125,6 +145,8 @@ export interface FileRouteTypes {
     | '/search'
     | '/admin'
     | '/dashboard'
+    | '/my-deals'
+    | '/wishlist'
     | '/flat/$id'
     | '/owners-house/$id'
     | '/pg/$id'
@@ -137,6 +159,8 @@ export interface FileRouteTypes {
     | '/search'
     | '/_authenticated/admin'
     | '/_authenticated/dashboard'
+    | '/_authenticated/my-deals'
+    | '/_authenticated/wishlist'
     | '/flat/$id'
     | '/owners-house/$id'
     | '/pg/$id'
@@ -211,6 +235,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof FlatIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/wishlist': {
+      id: '/_authenticated/wishlist'
+      path: '/wishlist'
+      fullPath: '/wishlist'
+      preLoaderRoute: typeof AuthenticatedWishlistRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/my-deals': {
+      id: '/_authenticated/my-deals'
+      path: '/my-deals'
+      fullPath: '/my-deals'
+      preLoaderRoute: typeof AuthenticatedMyDealsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/dashboard': {
       id: '/_authenticated/dashboard'
       path: '/dashboard'
@@ -231,11 +269,15 @@ declare module '@tanstack/react-router' {
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdminRoute: typeof AuthenticatedAdminRoute
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
+  AuthenticatedMyDealsRoute: typeof AuthenticatedMyDealsRoute
+  AuthenticatedWishlistRoute: typeof AuthenticatedWishlistRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdminRoute: AuthenticatedAdminRoute,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
+  AuthenticatedMyDealsRoute: AuthenticatedMyDealsRoute,
+  AuthenticatedWishlistRoute: AuthenticatedWishlistRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =
@@ -254,3 +296,13 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}
