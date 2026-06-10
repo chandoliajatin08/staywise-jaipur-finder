@@ -84,21 +84,23 @@ export function DealIdModal({
                 <Input id="dp" type="tel" maxLength={10} value={phone} onChange={(e) => setPhone(e.target.value.replace(/\D/g, ""))} className="mt-1.5" />
               </div>
               <div>
-                <Label htmlFor="dm">Message to owner/broker (optional)</Label>
+                <Label htmlFor="dm">{isVisit ? "Preferred visit date/time (optional)" : "Message to owner/broker (optional)"}</Label>
                 <Textarea id="dm" value={message} onChange={(e) => setMessage(e.target.value.slice(0, 1000))}
-                  rows={3} className="mt-1.5" placeholder="When do you want to move in? Any questions about rent, deposit, food, visit timing…" />
+                  rows={3} className="mt-1.5" placeholder={isVisit
+                    ? "e.g. Saturday afternoon, or any weekday after 6pm. Any questions to ask during the visit?"
+                    : "When do you want to move in? Any questions about rent, deposit, food, visit timing…"} />
                 <div className="mt-1 text-[11px] text-muted-foreground text-right">{message.length}/1000</div>
               </div>
               <label className="flex items-start gap-2 text-sm text-muted-foreground">
                 <Checkbox checked={agreed} onCheckedChange={(c) => setAgreed(!!c)} className="mt-0.5" />
-                <span>I agree this contact and message are recorded and routed through StayWise admin.</span>
+                <span>I agree this {isVisit ? "visit request" : "contact and message"} is recorded and routed through StayWise admin.</span>
               </label>
             </div>
             <DialogFooter>
               <Button onClick={onSubmit} disabled={!name.trim() || !phone.trim() || !agreed || loading}
                 className="bg-orange hover:bg-orange/90 text-white w-full sm:w-auto">
                 {loading && <Loader2 className="w-4 h-4 mr-1.5 animate-spin" />}
-                Send to Admin & Get Deal ID
+                {isVisit ? "Send Visit Request & Get Deal ID" : "Send to Admin & Get Deal ID"}
               </Button>
             </DialogFooter>
           </>
