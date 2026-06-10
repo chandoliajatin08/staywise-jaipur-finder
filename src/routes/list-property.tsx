@@ -2,7 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import {
   Home, Handshake, ArrowLeft, ArrowRight, Plus, Trash2, Check, Upload,
-  Building2, Users, ImagePlus, Video, CheckCircle2, FileText,
+  Building2, ImagePlus, Video, CheckCircle2, FileText,
 } from "lucide-react";
 import { Navbar } from "@/components/staywise/Navbar";
 import { Footer } from "@/components/staywise/Footer";
