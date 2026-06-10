@@ -60,10 +60,14 @@ export function DealIdModal({
       <DialogContent className="sm:max-w-md">
         {!dealId ? (
           <>
-            <DialogHeader><DialogTitle>Contact via StayWise Admin</DialogTitle></DialogHeader>
+            <DialogHeader><DialogTitle>{isVisit ? "Request a Visit via StayWise" : "Contact via StayWise Admin"}</DialogTitle></DialogHeader>
             <div className="rounded-lg bg-indigo/10 text-indigo p-3 text-xs flex items-start gap-2">
               <ShieldCheck className="w-4 h-4 mt-0.5 shrink-0" />
-              <span>For your safety, your details and message are sent to the StayWise admin, who connects you with the owner or broker. No direct email is sent.</span>
+              <span>
+                {isVisit
+                  ? "For your safety, visit timing and the exact address are coordinated by the StayWise admin — never shared directly. This prevents off-platform deals, fake listings, and unsafe walk-ins, and keeps a record if anything goes wrong."
+                  : "For your safety, your details and message are sent to the StayWise admin, who connects you with the owner or broker. No direct email is sent."}
+              </span>
             </div>
             {!user && (
               <div className="rounded-lg bg-orange/10 text-orange p-3 text-sm">
