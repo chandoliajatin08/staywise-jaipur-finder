@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as SearchRouteImport } from './routes/search'
 import { Route as SafetyRouteImport } from './routes/safety'
+import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ListPropertyRouteImport } from './routes/list-property'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AboutRouteImport } from './routes/about'
@@ -38,6 +39,11 @@ const SearchRoute = SearchRouteImport.update({
 const SafetyRoute = SafetyRouteImport.update({
   id: '/safety',
   path: '/safety',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ListPropertyRoute = ListPropertyRouteImport.update({
@@ -105,6 +111,7 @@ export interface FileRoutesByFullPath {
   '/about': typeof AboutRoute
   '/auth': typeof AuthRoute
   '/list-property': typeof ListPropertyRoute
+  '/privacy': typeof PrivacyRoute
   '/safety': typeof SafetyRoute
   '/search': typeof SearchRoute
   '/terms': typeof TermsRoute
@@ -121,6 +128,7 @@ export interface FileRoutesByTo {
   '/about': typeof AboutRoute
   '/auth': typeof AuthRoute
   '/list-property': typeof ListPropertyRoute
+  '/privacy': typeof PrivacyRoute
   '/safety': typeof SafetyRoute
   '/search': typeof SearchRoute
   '/terms': typeof TermsRoute
@@ -139,6 +147,7 @@ export interface FileRoutesById {
   '/about': typeof AboutRoute
   '/auth': typeof AuthRoute
   '/list-property': typeof ListPropertyRoute
+  '/privacy': typeof PrivacyRoute
   '/safety': typeof SafetyRoute
   '/search': typeof SearchRoute
   '/terms': typeof TermsRoute
@@ -157,6 +166,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/auth'
     | '/list-property'
+    | '/privacy'
     | '/safety'
     | '/search'
     | '/terms'
@@ -173,6 +183,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/auth'
     | '/list-property'
+    | '/privacy'
     | '/safety'
     | '/search'
     | '/terms'
@@ -190,6 +201,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/auth'
     | '/list-property'
+    | '/privacy'
     | '/safety'
     | '/search'
     | '/terms'
@@ -208,6 +220,7 @@ export interface RootRouteChildren {
   AboutRoute: typeof AboutRoute
   AuthRoute: typeof AuthRoute
   ListPropertyRoute: typeof ListPropertyRoute
+  PrivacyRoute: typeof PrivacyRoute
   SafetyRoute: typeof SafetyRoute
   SearchRoute: typeof SearchRoute
   TermsRoute: typeof TermsRoute
@@ -237,6 +250,13 @@ declare module '@tanstack/react-router' {
       path: '/safety'
       fullPath: '/safety'
       preLoaderRoute: typeof SafetyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/list-property': {
@@ -349,6 +369,7 @@ const rootRouteChildren: RootRouteChildren = {
   AboutRoute: AboutRoute,
   AuthRoute: AuthRoute,
   ListPropertyRoute: ListPropertyRoute,
+  PrivacyRoute: PrivacyRoute,
   SafetyRoute: SafetyRoute,
   SearchRoute: SearchRoute,
   TermsRoute: TermsRoute,
