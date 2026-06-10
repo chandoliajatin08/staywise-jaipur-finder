@@ -61,7 +61,12 @@ const MAX_PHOTOS = 15;
 const MIN_PHOTOS = 4;
 const MAX_VIDEO_MB = 30;
 
-interface OccupancyTierForm { people: string; rent: string; deposit: string; notes: string }
+interface OccupancyTierForm { people: string; rent: string }
+interface BhkPricingForm { bhk: string; negotiable: boolean; deposit: string; tiers: OccupancyTierForm[] }
+
+const BHK_PRESETS = ["1RK", "1BHK", "2BHK", "3BHK", "4BHK+"];
+const emptyTier = (): OccupancyTierForm => ({ people: "", rent: "" });
+const emptyBhk = (bhk = ""): BhkPricingForm => ({ bhk, negotiable: true, deposit: "", tiers: [emptyTier(), emptyTier()] });
 
 interface FormState {
   role: ListedByKind | null;
@@ -76,12 +81,9 @@ interface FormState {
   mapsUrl: string;
   startingPrice: string;
   ownerLivesHere: boolean;
-  // flat
-  bhk: string;
+  // flat / owners-house
   furnishing: string;
-  flatRent: string;
-  flatDeposit: string;
-  pricingTiers: OccupancyTierForm[];
+  bhkPricing: BhkPricingForm[];
   // pg
   roomTypes: RoomTypeRow[];
   included: string[];
@@ -101,8 +103,8 @@ const initialForm: FormState = {
   role: null, agency: "", rera: "", kind: null,
   name: "", address: "", locality: "", pincode: "", audience: "", mapsUrl: "",
   startingPrice: "", ownerLivesHere: false,
-  bhk: "", furnishing: "", flatRent: "", flatDeposit: "",
-  pricingTiers: [{ people: "", rent: "", deposit: "", notes: "" }],
+  furnishing: "",
+  bhkPricing: [emptyBhk("1BHK"), emptyBhk("2BHK"), emptyBhk("3BHK")],
   roomTypes: [{}],
   included: [], amenities: [],
   agreementDuration: "", lockIn: "", noticePeriod: "", termsNotes: "",
