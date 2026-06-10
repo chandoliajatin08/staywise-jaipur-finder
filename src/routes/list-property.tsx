@@ -26,8 +26,67 @@ export const Route = createFileRoute("/list-property")({
       { name: "description", content: "List your PG, Owner's House or Flat on StayWise." },
     ],
   }),
-  component: ListPropertyPage,
+  component: ListPropertyGate,
 });
+
+const ADMIN_EMAIL = "chandoliajatin08@gmail.com";
+const ADMIN_WHATSAPP = "919876543210"; // placeholder — update with your real WhatsApp number
+
+function ListPropertyGate() {
+  const { user, isAdmin, isOwnerOrBroker, loading } = useAuth();
+  const navigate = useNavigate();
+
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <Loader2 className="w-6 h-6 animate-spin text-indigo" />
+      </div>
+    );
+  }
+  if (!user) {
+    if (typeof window !== "undefined") navigate({ to: "/auth" as any });
+    return null;
+  }
+  if (isAdmin) return <ListPropertyPage />;
+  if (isOwnerOrBroker) return <ContactAdminScreen />;
+  // Plain users shouldn't reach here from nav, but if they do, send them home.
+  if (typeof window !== "undefined") navigate({ to: "/" });
+  return null;
+}
+
+function ContactAdminScreen() {
+  const waLink = `https://wa.me/${ADMIN_WHATSAPP}?text=${encodeURIComponent("Hi, I want to list my property on StayWise.")}`;
+  const mailLink = `mailto:${ADMIN_EMAIL}?subject=${encodeURIComponent("List my property on StayWise")}&body=${encodeURIComponent("Hi,\n\nI want to list my property on StayWise. Here are the details:\n\nProperty type:\nLocality:\nContact number:\n\nThanks.")}`;
+  return (
+    <div className="min-h-screen flex flex-col bg-background">
+      <Navbar />
+      <main className="flex-1 flex items-center justify-center px-4 py-12">
+        <div className="max-w-lg w-full rounded-2xl bg-white ring-1 ring-border p-8 text-center shadow-sm">
+          <div className="w-14 h-14 rounded-2xl bg-indigo/10 flex items-center justify-center mx-auto">
+            <Home className="w-7 h-7 text-indigo" />
+          </div>
+          <h1 className="mt-5 text-2xl font-bold text-navy">Ready to list your property?</h1>
+          <p className="mt-3 text-sm text-muted-foreground">
+            All StayWise listings are verified by our team before going live. Share your property details with us directly —
+            we'll review and publish it for you.
+          </p>
+          <div className="mt-6 grid gap-3">
+            <a href={waLink} target="_blank" rel="noreferrer">
+              <Button className="w-full bg-mint hover:bg-mint/90 text-white h-11">Contact on WhatsApp</Button>
+            </a>
+            <a href={mailLink}>
+              <Button variant="outline" className="w-full h-11">Email admin</Button>
+            </a>
+          </div>
+          <p className="mt-5 text-xs text-muted-foreground">Email: {ADMIN_EMAIL}</p>
+        </div>
+      </main>
+      <Footer />
+      <WhatsAppFab />
+    </div>
+  );
+}
+
 
 const LOCALITIES = [
   "Vaishali Nagar", "Mansarovar", "Malviya Nagar", "C-Scheme", "Raja Park",
