@@ -186,7 +186,7 @@ export const getMyIncomingLeads = createServerFn({ method: "GET" })
   .handler(async ({ context }) => {
     const { data, error } = await context.supabase
       .from("leads")
-      .select("id, deal_id, name, phone, created_at, listing_id, listings!inner(name, owner_id)")
+      .select("id, deal_id, name, phone, message, status, admin_verified_at, requester_confirmed_booking, owner_confirmed_booking, booking_confirmed_at, created_at, listing_id, listings!inner(name, owner_id)")
       .eq("listings.owner_id", context.userId)
       .order("created_at", { ascending: false });
     if (error) throw new Error(error.message);
@@ -492,4 +492,82 @@ export const adminListUsers = createServerFn({ method: "GET" })
         roles: rolesByUser.get(u.id) ?? [],
       }))
       .sort((a, b) => (b.created_at ?? "").localeCompare(a.created_at ?? ""));
+  });
+
+// ---------- Admin: list all leads with listing + status ----------
+export const adminListLeads = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data: unknown) =>
+    z.object({
+      status: z.enum(["pending", "admin_verified", "visited", "booked", "cancelled", "closed", "all"]).optional().default("pending"),
+    }).parse(data ?? {}),
+  )
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context.supabase, context.userId);
+    const admin = await adminClient();
+    let q = admin
+      .from("leads")
+      .select("id, deal_id, name, phone, message, status, admin_verified_at, requester_confirmed_booking, owner_confirmed_booking, booking_confirmed_at, admin_notes, created_at, listing_id, requester_id, listings!inner(name, kind, locality, owner_id)")
+      .order("created_at", { ascending: false });
+    if (data.status !== "all") q = q.eq("status", data.status);
+    const { data: rows, error } = await q;
+    if (error) throw new Error(error.message);
+
+    const ownerIds = Array.from(new Set((rows ?? []).map((r: any) => r.listings?.owner_id).filter(Boolean)));
+    let ownerMap: Record<string, { name: string | null; phone: string | null }> = {};
+    if (ownerIds.length) {
+      const { data: profs } = await admin.from("profiles").select("id, display_name, phone").in("id", ownerIds);
+      (profs ?? []).forEach((p) => { ownerMap[p.id] = { name: p.display_name ?? null, phone: p.phone ?? null }; });
+    }
+    return (rows ?? []).map((r: any) => ({
+      ...r,
+      owner_name: r.listings?.owner_id ? ownerMap[r.listings.owner_id]?.name ?? null : null,
+      owner_phone: r.listings?.owner_id ? ownerMap[r.listings.owner_id]?.phone ?? null : null,
+    }));
+  });
+
+// ---------- Admin: update a lead's status / verification / notes ----------
+export const adminUpdateLead = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data: unknown) =>
+    z.object({
+      id: z.string().uuid(),
+      action: z.enum(["verify", "unverify", "mark_visited", "mark_closed", "cancel", "reopen"]),
+      admin_notes: z.string().max(1000).optional(),
+    }).parse(data),
+  )
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context.supabase, context.userId);
+    const admin = await adminClient();
+    const patch: {
+      status?: string;
+      admin_verified_at?: string | null;
+      admin_notes?: string;
+    } = {};
+    switch (data.action) {
+      case "verify":
+        patch.status = "admin_verified";
+        patch.admin_verified_at = new Date().toISOString();
+        break;
+      case "unverify":
+        patch.status = "pending";
+        patch.admin_verified_at = null;
+        break;
+      case "mark_visited":
+        patch.status = "visited";
+        break;
+      case "mark_closed":
+        patch.status = "closed";
+        break;
+      case "cancel":
+        patch.status = "cancelled";
+        break;
+      case "reopen":
+        patch.status = "pending";
+        break;
+    }
+    if (data.admin_notes !== undefined) patch.admin_notes = data.admin_notes;
+    const { error } = await admin.from("leads").update(patch).eq("id", data.id);
+    if (error) throw new Error(error.message);
+    return { ok: true };
   });

@@ -4,7 +4,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import {
   Home, Trash2, Plus, Users, ListChecks, User as UserIcon, Loader2,
-  CheckCircle2, Clock,
+  CheckCircle2, Clock, ShieldCheck, AlertTriangle,
 } from "lucide-react";
 import { Navbar } from "@/components/staywise/Navbar";
 import { Footer } from "@/components/staywise/Footer";
@@ -12,8 +12,10 @@ import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
 import { getMyListings, getMyIncomingLeads, deleteMyListing } from "@/lib/listings.functions";
+import { confirmBookingByOwner } from "@/lib/leads.functions";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { KIND_LABELS, KIND_PATHS } from "@/lib/types";
@@ -118,7 +120,15 @@ function MyListings() {
 
 function MyLeads() {
   const fetchLeads = useServerFn(getMyIncomingLeads);
+  const ownerConfirm = useServerFn(confirmBookingByOwner);
+  const qc = useQueryClient();
   const { data, isLoading } = useQuery({ queryKey: ["my-leads"], queryFn: () => fetchLeads() });
+  const confirmMut = useMutation({
+    mutationFn: (vars: { lead_id: string; confirmed: boolean }) => ownerConfirm({ data: vars }),
+    onSuccess: () => { toast.success("Updated"); qc.invalidateQueries({ queryKey: ["my-leads"] }); },
+    onError: (e: any) => toast.error(e?.message ?? "Failed"),
+  });
+
   if (isLoading) return <div className="flex items-center gap-2 text-muted-foreground"><Loader2 className="w-4 h-4 animate-spin" /> Loading…</div>;
   const leads = data ?? [];
   if (!leads.length) {
@@ -131,23 +141,84 @@ function MyLeads() {
     );
   }
   return (
-    <div className="rounded-2xl bg-white ring-1 ring-border overflow-hidden">
-      <table className="w-full text-sm">
-        <thead className="bg-background text-xs uppercase text-muted-foreground">
-          <tr><th className="text-left p-3">Deal ID</th><th className="text-left p-3">Listing</th><th className="text-left p-3">Name</th><th className="text-left p-3">Phone</th><th className="text-left p-3">When</th></tr>
-        </thead>
-        <tbody>
-          {leads.map((l: any) => (
-            <tr key={l.id} className="border-t border-border">
-              <td className="p-3 font-mono font-semibold text-navy">{l.deal_id}</td>
-              <td className="p-3">{l.listings?.name}</td>
-              <td className="p-3">{l.name}</td>
-              <td className="p-3"><a href={`tel:${l.phone}`} className="text-indigo hover:underline">{l.phone}</a></td>
-              <td className="p-3 text-muted-foreground">{new Date(l.created_at).toLocaleDateString("en-IN")}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+    <div className="space-y-3">
+      <div className="rounded-lg bg-indigo/10 text-indigo ring-1 ring-indigo/30 p-3 text-xs">
+        Once the admin verifies a Deal ID, the seeker can see your contact details. If you finalise a stay through StayWise, both you and the seeker must confirm here — this protects everyone and lets StayWise close the deal cleanly.
+      </div>
+      {leads.map((l: any) => {
+        const verified = !!l.admin_verified_at;
+        const both = l.requester_confirmed_booking && l.owner_confirmed_booking;
+        return (
+          <div key={l.id} className="rounded-2xl bg-white ring-1 ring-border p-4">
+            <div className="flex items-start justify-between gap-3 flex-wrap">
+              <div>
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span className="font-mono font-semibold text-navy">{l.deal_id}</span>
+                  <Badge className={verified ? "bg-mint/15 text-mint" : "bg-orange/15 text-orange"}>
+                    {verified ? <><ShieldCheck className="w-3 h-3 mr-1 inline" />{l.status}</> : <><Clock className="w-3 h-3 mr-1 inline" />awaiting admin</>}
+                  </Badge>
+                </div>
+                <div className="mt-1 text-sm text-navy font-medium">{l.listings?.name}</div>
+              </div>
+              <div className="text-xs text-muted-foreground">{new Date(l.created_at).toLocaleString("en-IN")}</div>
+            </div>
+            <div className="mt-3 grid sm:grid-cols-2 gap-3 text-sm">
+              <div>
+                <div className="text-[11px] uppercase tracking-wider text-muted-foreground font-semibold">Seeker</div>
+                <div className="mt-0.5 text-navy">{l.name}</div>
+                {verified ? (
+                  <a href={`tel:${l.phone}`} className="text-indigo hover:underline">{l.phone}</a>
+                ) : (
+                  <div className="text-xs text-muted-foreground">Phone hidden until admin verifies</div>
+                )}
+              </div>
+              {l.message && (
+                <div>
+                  <div className="text-[11px] uppercase tracking-wider text-muted-foreground font-semibold">Message</div>
+                  <p className="mt-0.5 text-navy whitespace-pre-wrap">{l.message}</p>
+                </div>
+              )}
+            </div>
+
+            <div className="mt-4 rounded-lg ring-1 ring-border bg-background p-3">
+              <div className="text-sm font-semibold text-navy">Booking confirmation</div>
+              <div className="mt-2 grid sm:grid-cols-2 gap-2 text-xs">
+                <div className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 ring-1 ${l.requester_confirmed_booking ? "bg-mint/10 text-mint ring-mint/30" : "bg-background text-muted-foreground ring-border"}`}>
+                  {l.requester_confirmed_booking ? <CheckCircle2 className="w-3.5 h-3.5" /> : <Clock className="w-3.5 h-3.5" />}
+                  Seeker confirmed
+                </div>
+                <div className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 ring-1 ${l.owner_confirmed_booking ? "bg-mint/10 text-mint ring-mint/30" : "bg-background text-muted-foreground ring-border"}`}>
+                  {l.owner_confirmed_booking ? <CheckCircle2 className="w-3.5 h-3.5" /> : <Clock className="w-3.5 h-3.5" />}
+                  You confirmed
+                </div>
+              </div>
+              {both ? (
+                <div className="mt-3 rounded-md bg-mint/10 text-mint ring-1 ring-mint/30 p-2.5 text-xs font-medium flex items-center gap-1.5">
+                  <CheckCircle2 className="w-4 h-4" /> Booked on {l.booking_confirmed_at ? new Date(l.booking_confirmed_at).toLocaleDateString("en-IN") : "—"}
+                </div>
+              ) : !l.owner_confirmed_booking ? (
+                <Button size="sm" className="mt-3 bg-mint hover:bg-mint/90 text-white" disabled={!verified || confirmMut.isPending}
+                  onClick={() => { if (confirm(`Confirm this seeker booked through StayWise (Deal ID ${l.deal_id})?`)) confirmMut.mutate({ lead_id: l.id, confirmed: true }); }}>
+                  I confirm — they booked through StayWise
+                </Button>
+              ) : (
+                <div className="mt-3 flex items-center justify-between gap-2 flex-wrap">
+                  <div className="text-xs text-muted-foreground flex items-center gap-1.5">
+                    <AlertTriangle className="w-3.5 h-3.5 text-orange" /> Waiting for the seeker to confirm.
+                  </div>
+                  <Button size="sm" variant="outline" disabled={confirmMut.isPending}
+                    onClick={() => confirmMut.mutate({ lead_id: l.id, confirmed: false })}>
+                    Withdraw confirmation
+                  </Button>
+                </div>
+              )}
+              {!verified && (
+                <div className="mt-2 text-[11px] text-muted-foreground">Admin must verify this Deal ID before either side can confirm.</div>
+              )}
+            </div>
+          </div>
+        );
+      })}
     </div>
   );
 }
