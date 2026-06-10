@@ -47,7 +47,7 @@ function AuthPage() {
   }, [user, loading, isAdmin, isOwnerOrBroker, navigate]);
 
   const handleEmail = async () => {
-    setLoading(true);
+    setLoadingForm(true);
     try {
       if (tab === "signup") {
         const { error } = await supabase.auth.signUp({
@@ -66,11 +66,11 @@ function AuthPage() {
       }
     } catch (e: any) {
       toast.error(e.message ?? "Sign in failed");
-    } finally { setLoading(false); }
+    } finally { setLoadingForm(false); }
   };
 
   const sendOtp = async () => {
-    setLoading(true);
+    setLoadingForm(true);
     try {
       const fullPhone = phone.startsWith("+") ? phone : `+91${phone.replace(/\D/g, "")}`;
       const { error } = await supabase.auth.signInWithOtp({ phone: fullPhone });
@@ -79,11 +79,11 @@ function AuthPage() {
       toast.success("OTP sent to your phone.");
     } catch (e: any) {
       toast.error(e.message ?? "Could not send OTP");
-    } finally { setLoading(false); }
+    } finally { setLoadingForm(false); }
   };
 
   const verifyOtp = async () => {
-    setLoading(true);
+    setLoadingForm(true);
     try {
       const fullPhone = phone.startsWith("+") ? phone : `+91${phone.replace(/\D/g, "")}`;
       const { error } = await supabase.auth.verifyOtp({ phone: fullPhone, token: otp, type: "sms" });
@@ -91,15 +91,15 @@ function AuthPage() {
       toast.success("Signed in.");
     } catch (e: any) {
       toast.error(e.message ?? "Invalid OTP");
-    } finally { setLoading(false); }
+    } finally { setLoadingForm(false); }
   };
 
   const google = async () => {
-    setLoading(true);
+    setLoadingForm(true);
     try {
       const res = await lovable.auth.signInWithOAuth("google", { redirect_uri: window.location.origin });
       if (res.error) toast.error(res.error.message ?? "Google sign-in failed");
-    } finally { setLoading(false); }
+    } finally { setLoadingForm(false); }
   };
 
   return (
@@ -115,7 +115,7 @@ function AuthPage() {
         <div className="bg-white rounded-2xl ring-1 ring-border p-6 shadow-sm">
           <Button
             onClick={google}
-            disabled={loading}
+            disabled={loadingForm}
             className="w-full h-11 bg-white text-navy border border-border hover:bg-background gap-2"
           >
             <svg className="w-5 h-5" viewBox="0 0 24 24" aria-hidden="true">
@@ -195,7 +195,7 @@ function EmailForm({ tab, email, setEmail, password, setPassword, loading, onSub
         <Label>Password</Label>
         <Input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={6} className="mt-1.5" />
       </div>
-      <Button type="submit" className="w-full bg-indigo hover:bg-indigo/90 text-white" disabled={loading}>
+      <Button type="submit" className="w-full bg-indigo hover:bg-indigo/90 text-white" disabled={loadingForm}>
         {tab === "signin" ? "Sign in" : "Create account"}
       </Button>
     </form>
@@ -219,7 +219,7 @@ function PhoneForm({ phone, setPhone, otp, setOtp, otpSent, loading, sendOtp, ve
         </div>
       )}
       <Button className="w-full bg-indigo hover:bg-indigo/90 text-white"
-        onClick={otpSent ? verifyOtp : sendOtp} disabled={loading}>
+        onClick={otpSent ? verifyOtp : sendOtp} disabled={loadingForm}>
         {otpSent ? "Verify & continue" : "Send OTP"}
       </Button>
     </div>
