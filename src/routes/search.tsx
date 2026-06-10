@@ -14,7 +14,14 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/co
 import { browseListings, getLocalities } from "@/lib/listings.functions";
 import { KIND_LABELS, KIND_PATHS, type PropertyKind } from "@/lib/types";
 
+const SearchParamsSchema = z.object({
+  kind: z.enum(["pg", "owners-house", "flat", "room"]).optional().catch(undefined),
+  q: z.string().optional().catch(undefined),
+  maxBudget: z.coerce.number().int().positive().optional().catch(undefined),
+});
+
 export const Route = createFileRoute("/search")({
+  validateSearch: (s) => SearchParamsSchema.parse(s),
   head: () => ({
     meta: [
       { title: "Browse Stays in Jaipur — StayWise" },
