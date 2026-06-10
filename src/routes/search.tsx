@@ -57,10 +57,28 @@ const defaults: FilterState = {
 };
 
 function SearchPage() {
-  const [filters, setFilters] = useState<FilterState>(defaults);
+  const urlSearch = Route.useSearch();
+  const [filters, setFilters] = useState<FilterState>(() => ({
+    ...defaults,
+    kind: urlSearch.kind ?? null,
+    budget: urlSearch.maxBudget ?? defaults.budget,
+    budgetTouched: urlSearch.maxBudget != null,
+  }));
+  const [q, setQ] = useState<string>(urlSearch.q ?? "");
   const [sort, setSort] = useState<"newest" | "price-asc" | "price-desc">("newest");
   const browse = useServerFn(browseListings);
   const fetchLocalities = useServerFn(getLocalities);
+
+  // Keep state in sync when URL search params change (home tabs/category links)
+  useEffect(() => {
+    setFilters((f) => ({
+      ...f,
+      kind: urlSearch.kind ?? null,
+      budget: urlSearch.maxBudget ?? f.budget,
+      budgetTouched: urlSearch.maxBudget != null ? true : f.budgetTouched,
+    }));
+    setQ(urlSearch.q ?? "");
+  }, [urlSearch.kind, urlSearch.maxBudget, urlSearch.q]);
 
   const queryArgs = useMemo(() => ({
     kind: filters.kind ?? undefined,
