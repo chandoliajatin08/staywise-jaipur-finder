@@ -140,9 +140,9 @@ function AuthPage() {
             <TabsContent value="signin" className="mt-6 space-y-4">
               <ModeSwitch mode={mode} setMode={setMode} />
               {mode === "email" ? (
-                <EmailForm tab="signin" {...{ email, setEmail, password, setPassword, loading, onSubmit: handleEmail }} />
+                <EmailForm tab="signin" {...{ email, setEmail, password, setPassword, loading: loadingForm, onSubmit: handleEmail }} />
               ) : (
-                <PhoneForm {...{ phone, setPhone, otp, setOtp, otpSent, loading, sendOtp, verifyOtp }} />
+                <PhoneForm {...{ phone, setPhone, otp, setOtp, otpSent, loading: loadingForm, sendOtp, verifyOtp }} />
               )}
             </TabsContent>
 
@@ -154,10 +154,10 @@ function AuthPage() {
                     <Label>Full name</Label>
                     <Input value={displayName} onChange={(e) => setDisplayName(e.target.value)} className="mt-1.5" />
                   </div>
-                  <EmailForm tab="signup" {...{ email, setEmail, password, setPassword, loading, onSubmit: handleEmail }} />
+                  <EmailForm tab="signup" {...{ email, setEmail, password, setPassword, loading: loadingForm, onSubmit: handleEmail }} />
                 </>
               ) : (
-                <PhoneForm {...{ phone, setPhone, otp, setOtp, otpSent, loading, sendOtp, verifyOtp }} />
+                <PhoneForm {...{ phone, setPhone, otp, setOtp, otpSent, loading: loadingForm, sendOtp, verifyOtp }} />
               )}
             </TabsContent>
           </Tabs>
@@ -202,7 +202,7 @@ function EmailForm({ tab, email, setEmail, password, setPassword, loading, onSub
   );
 }
 
-function PhoneForm({ phone, setPhone, otp, setOtp, otpSent, loading, sendOtp, verifyOtp }: any) {
+function PhoneForm({ phone, setPhone, otp, setOtp, otpSent, loading: loadingForm, sendOtp, verifyOtp }: any) {
   return (
     <div className="space-y-3">
       <div>
