@@ -13,8 +13,9 @@ import { useAuth } from "@/hooks/useAuth";
 import { toast } from "sonner";
 
 export function DealIdModal({
-  open, onOpenChange, listingId,
-}: { open: boolean; onOpenChange: (v: boolean) => void; listingId: string }) {
+  open, onOpenChange, listingId, intent = "contact",
+}: { open: boolean; onOpenChange: (v: boolean) => void; listingId: string; intent?: "contact" | "visit" }) {
+  const isVisit = intent === "visit";
   const { user } = useAuth();
   const navigate = useNavigate();
   const submit = useServerFn(submitLead);
@@ -33,14 +34,19 @@ export function DealIdModal({
     if (!/^[6-9]\d{9}$/.test(phone.trim())) { toast.error("Enter a valid 10-digit Indian mobile"); return; }
     setLoading(true);
     try {
+      const finalMessage = isVisit
+        ? `[VISIT REQUEST] ${message.trim() || "I'd like to schedule a property visit before booking."}`
+        : message.trim() || undefined;
       const res = await submit({ data: {
         listing_id: listingId,
         name: name.trim(),
         phone: phone.trim(),
-        message: message.trim() || undefined,
+        message: finalMessage,
       } });
       setDealId(res.deal_id);
-      toast.success("Sent to StayWise admin. They'll connect you with the owner.");
+      toast.success(isVisit
+        ? "Visit request sent to StayWise admin. They'll arrange a verified visit slot."
+        : "Sent to StayWise admin. They'll connect you with the owner.");
     } catch (e: any) {
       toast.error(e?.message ?? "Failed to submit");
     } finally { setLoading(false); }
@@ -54,10 +60,14 @@ export function DealIdModal({
       <DialogContent className="sm:max-w-md">
         {!dealId ? (
           <>
-            <DialogHeader><DialogTitle>Contact via StayWise Admin</DialogTitle></DialogHeader>
+            <DialogHeader><DialogTitle>{isVisit ? "Request a Visit via StayWise" : "Contact via StayWise Admin"}</DialogTitle></DialogHeader>
             <div className="rounded-lg bg-indigo/10 text-indigo p-3 text-xs flex items-start gap-2">
               <ShieldCheck className="w-4 h-4 mt-0.5 shrink-0" />
-              <span>For your safety, your details and message are sent to the StayWise admin, who connects you with the owner or broker. No direct email is sent.</span>
+              <span>
+                {isVisit
+                  ? "For your safety, visit timing and the exact address are coordinated by the StayWise admin — never shared directly. This prevents off-platform deals, fake listings, and unsafe walk-ins, and keeps a record if anything goes wrong."
+                  : "For your safety, your details and message are sent to the StayWise admin, who connects you with the owner or broker. No direct email is sent."}
+              </span>
             </div>
             {!user && (
               <div className="rounded-lg bg-orange/10 text-orange p-3 text-sm">
@@ -74,21 +84,23 @@ export function DealIdModal({
                 <Input id="dp" type="tel" maxLength={10} value={phone} onChange={(e) => setPhone(e.target.value.replace(/\D/g, ""))} className="mt-1.5" />
               </div>
               <div>
-                <Label htmlFor="dm">Message to owner/broker (optional)</Label>
+                <Label htmlFor="dm">{isVisit ? "Preferred visit date/time (optional)" : "Message to owner/broker (optional)"}</Label>
                 <Textarea id="dm" value={message} onChange={(e) => setMessage(e.target.value.slice(0, 1000))}
-                  rows={3} className="mt-1.5" placeholder="When do you want to move in? Any questions about rent, deposit, food, visit timing…" />
+                  rows={3} className="mt-1.5" placeholder={isVisit
+                    ? "e.g. Saturday afternoon, or any weekday after 6pm. Any questions to ask during the visit?"
+                    : "When do you want to move in? Any questions about rent, deposit, food, visit timing…"} />
                 <div className="mt-1 text-[11px] text-muted-foreground text-right">{message.length}/1000</div>
               </div>
               <label className="flex items-start gap-2 text-sm text-muted-foreground">
                 <Checkbox checked={agreed} onCheckedChange={(c) => setAgreed(!!c)} className="mt-0.5" />
-                <span>I agree this contact and message are recorded and routed through StayWise admin.</span>
+                <span>I agree this {isVisit ? "visit request" : "contact and message"} is recorded and routed through StayWise admin.</span>
               </label>
             </div>
             <DialogFooter>
               <Button onClick={onSubmit} disabled={!name.trim() || !phone.trim() || !agreed || loading}
                 className="bg-orange hover:bg-orange/90 text-white w-full sm:w-auto">
                 {loading && <Loader2 className="w-4 h-4 mr-1.5 animate-spin" />}
-                Send to Admin & Get Deal ID
+                {isVisit ? "Send Visit Request & Get Deal ID" : "Send to Admin & Get Deal ID"}
               </Button>
             </DialogFooter>
           </>

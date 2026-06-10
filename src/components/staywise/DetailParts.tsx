@@ -4,7 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { Button } from "@/components/ui/button";
 import { DealIdModal } from "./DealIdModal";
 import {
-  MapPin, Home, Handshake, Video, Heart, Lock, Loader2,
+  MapPin, Home, Handshake, Video, Heart, Lock, Loader2, ShieldCheck,
 } from "lucide-react";
 import { toggleWishlist, isInWishlist } from "@/lib/wishlist.functions";
 import { useAuth } from "@/hooks/useAuth";
@@ -206,6 +206,7 @@ export function Sidebar({ listing, startingPrice, seatsText }: {
   seatsText?: string;
 }) {
   const [modalOpen, setModalOpen] = useState(false);
+  const [visitOpen, setVisitOpen] = useState(false);
   return (
     <aside className="lg:sticky lg:top-20 space-y-4">
       <div className="rounded-2xl bg-white ring-1 ring-border p-6">
@@ -232,11 +233,20 @@ export function Sidebar({ listing, startingPrice, seatsText }: {
           <Lock className="w-4 h-4 mr-2" />
           Request Contact — Protected by StayWise
         </Button>
+        <Button onClick={() => setVisitOpen(true)} variant="outline"
+          className="mt-2 w-full h-11 border-indigo/30 text-indigo hover:bg-indigo/10 font-semibold">
+          <ShieldCheck className="w-4 h-4 mr-2" />
+          Request a Visit First
+        </Button>
+        <p className="mt-2 text-[11px] text-muted-foreground leading-snug">
+          Want to see the place before booking? Visits are arranged through the StayWise admin so the address stays private until a verified slot is set — protects you from fake listings and unsafe walk-ins.
+        </p>
         <div className="mt-4">
           <WishlistButton listingId={listing.id} />
         </div>
       </div>
       <DealIdModal open={modalOpen} onOpenChange={setModalOpen} listingId={listing.id} />
+      <DealIdModal open={visitOpen} onOpenChange={setVisitOpen} listingId={listing.id} intent="visit" />
     </aside>
   );
 }
