@@ -30,7 +30,6 @@ export const Route = createFileRoute("/list-property")({
 });
 
 const ADMIN_EMAIL = "chandoliajatin08@gmail.com";
-const ADMIN_WHATSAPP = "919876543210"; // placeholder — update with your real WhatsApp number
 
 function ListPropertyGate() {
   const { user, isAdmin, isOwnerOrBroker, loading } = useAuth();
@@ -55,7 +54,6 @@ function ListPropertyGate() {
 }
 
 function ContactAdminScreen() {
-  const waLink = `https://wa.me/${ADMIN_WHATSAPP}?text=${encodeURIComponent("Hi, I want to list my property on StayWise.")}`;
   const mailLink = `mailto:${ADMIN_EMAIL}?subject=${encodeURIComponent("List my property on StayWise")}&body=${encodeURIComponent("Hi,\n\nI want to list my property on StayWise. Here are the details:\n\nProperty type:\nLocality:\nContact number:\n\nThanks.")}`;
   return (
     <div className="min-h-screen flex flex-col bg-background">
@@ -67,18 +65,17 @@ function ContactAdminScreen() {
           </div>
           <h1 className="mt-5 text-2xl font-bold text-navy">Ready to list your property?</h1>
           <p className="mt-3 text-sm text-muted-foreground">
-            All StayWise listings are verified by our team before going live. Share your property details with us directly —
+            Every StayWise listing is verified by our team before going live. Share your property details with us directly —
             we'll review and publish it for you.
           </p>
-          <div className="mt-6 grid gap-3">
-            <a href={waLink} target="_blank" rel="noreferrer">
-              <Button className="w-full bg-mint hover:bg-mint/90 text-white h-11">Contact on WhatsApp</Button>
-            </a>
+          <div className="mt-6">
             <a href={mailLink}>
-              <Button variant="outline" className="w-full h-11">Email admin</Button>
+              <Button className="w-full bg-indigo hover:bg-indigo/90 text-white h-11">Email admin to list your property</Button>
             </a>
           </div>
-          <p className="mt-5 text-xs text-muted-foreground">Email: {ADMIN_EMAIL}</p>
+          <p className="mt-5 text-xs text-muted-foreground">
+            Or write directly to <a className="text-indigo font-medium" href={`mailto:${ADMIN_EMAIL}`}>{ADMIN_EMAIL}</a>
+          </p>
         </div>
       </main>
       <Footer />
