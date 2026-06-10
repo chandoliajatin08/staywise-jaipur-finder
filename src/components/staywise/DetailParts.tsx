@@ -115,6 +115,63 @@ export function Section({ title, children }: { title: string; children: ReactNod
   );
 }
 
+export function OccupancyPricingTable({ tiers }: { tiers: NonNullable<Listing["flat"]>["pricingTiers"] }) {
+  if (!tiers || tiers.length === 0) return null;
+  return (
+    <div className="overflow-x-auto">
+      <table className="w-full text-sm">
+        <thead>
+          <tr className="text-left text-xs uppercase tracking-wider text-muted-foreground border-b border-border">
+            <th className="py-2 pr-4">People</th>
+            <th className="py-2 pr-4">Rent / month</th>
+            <th className="py-2 pr-4">Deposit</th>
+            <th className="py-2">Notes</th>
+          </tr>
+        </thead>
+        <tbody>
+          {tiers.map((t, i) => (
+            <tr key={i} className="border-b border-border/60 last:border-0">
+              <td className="py-2.5 pr-4 font-semibold text-navy">{t.people ?? "—"}</td>
+              <td className="py-2.5 pr-4 text-navy">{t.rentPerMonth != null ? `₹${t.rentPerMonth.toLocaleString("en-IN")}` : "—"}</td>
+              <td className="py-2.5 pr-4 text-navy">{t.deposit != null ? `₹${t.deposit.toLocaleString("en-IN")}` : "—"}</td>
+              <td className="py-2.5 text-muted-foreground">{t.notes ?? ""}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+export function AgreementBlock({ rules }: { rules: Listing["rules"] }) {
+  if (!rules) return null;
+  const hasAny = rules.agreementDuration || rules.noticePeriod || rules.lockIn || (rules.custom && rules.custom.length > 0);
+  if (!hasAny) return null;
+  return (
+    <dl className="grid sm:grid-cols-3 gap-4 text-sm">
+      {rules.agreementDuration && (
+        <div><dt className="text-xs uppercase tracking-wider text-muted-foreground">Agreement</dt><dd className="mt-0.5 font-medium text-navy">{rules.agreementDuration}</dd></div>
+      )}
+      {rules.lockIn && (
+        <div><dt className="text-xs uppercase tracking-wider text-muted-foreground">Lock-in</dt><dd className="mt-0.5 font-medium text-navy">{rules.lockIn}</dd></div>
+      )}
+      {rules.noticePeriod && (
+        <div><dt className="text-xs uppercase tracking-wider text-muted-foreground">Notice period</dt><dd className="mt-0.5 font-medium text-navy">{rules.noticePeriod}</dd></div>
+      )}
+      {rules.custom && rules.custom.length > 0 && (
+        <div className="sm:col-span-3">
+          <dt className="text-xs uppercase tracking-wider text-muted-foreground mb-1">Important terms</dt>
+          <dd className="space-y-1">
+            {rules.custom.map((c, i) => (
+              <div key={i} className="text-navy whitespace-pre-wrap rounded-lg bg-background ring-1 ring-border px-3 py-2">{c}</div>
+            ))}
+          </dd>
+        </div>
+      )}
+    </dl>
+  );
+}
+
 export function Sidebar({ listing, startingPrice, seatsText }: {
   listing: Listing;
   startingPrice?: number | null;
