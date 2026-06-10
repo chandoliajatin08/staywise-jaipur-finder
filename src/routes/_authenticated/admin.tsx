@@ -35,7 +35,7 @@ export const Route = createFileRoute("/_authenticated/admin")({
 type Status = "pending" | "verified" | "rejected" | "all";
 
 function AdminPage() {
-  const [tab, setTab] = useState<"listings" | "users">("listings");
+  const [tab, setTab] = useState<"listings" | "leads" | "users">("listings");
   const [status, setStatus] = useState<Status>("pending");
   return (
     <div className="min-h-screen flex flex-col bg-background">
@@ -48,13 +48,14 @@ function AdminPage() {
             </div>
             <div>
               <h1 className="text-2xl font-bold text-navy">Admin Console</h1>
-              <p className="text-sm text-muted-foreground">Verify listings and manage owner/broker access.</p>
+              <p className="text-sm text-muted-foreground">Verify listings, route Deal IDs, and manage owner/broker access.</p>
             </div>
           </div>
 
           <Tabs value={tab} onValueChange={(v) => setTab(v as any)} className="mt-6">
             <TabsList>
               <TabsTrigger value="listings"><ShieldCheck className="w-4 h-4 mr-1.5" />Listings</TabsTrigger>
+              <TabsTrigger value="leads"><Handshake className="w-4 h-4 mr-1.5" />Deal Requests</TabsTrigger>
               <TabsTrigger value="users"><Users className="w-4 h-4 mr-1.5" />Users & Roles</TabsTrigger>
             </TabsList>
 
@@ -72,6 +73,8 @@ function AdminPage() {
               </Tabs>
             </TabsContent>
 
+            <TabsContent value="leads" className="mt-6"><LeadsPanel /></TabsContent>
+
             <TabsContent value="users" className="mt-6">
               <UsersPanel />
             </TabsContent>
@@ -79,6 +82,151 @@ function AdminPage() {
         </div>
       </main>
       <Footer />
+    </div>
+  );
+}
+
+type LeadStatus = "pending" | "admin_verified" | "visited" | "booked" | "cancelled" | "closed" | "all";
+
+const LEAD_TONE: Record<string, string> = {
+  pending: "bg-orange/15 text-orange",
+  admin_verified: "bg-mint/15 text-mint",
+  visited: "bg-indigo/15 text-indigo",
+  booked: "bg-mint/20 text-mint",
+  cancelled: "bg-muted text-muted-foreground",
+  closed: "bg-muted text-muted-foreground",
+};
+
+function LeadsPanel() {
+  const qc = useQueryClient();
+  const list = useServerFn(adminListLeads);
+  const update = useServerFn(adminUpdateLead);
+  const [status, setStatus] = useState<LeadStatus>("pending");
+
+  const { data, isLoading } = useQuery({
+    queryKey: ["admin-leads", status],
+    queryFn: () => list({ data: { status } }),
+  });
+
+  const act = useMutation({
+    mutationFn: (vars: { id: string; action: "verify" | "unverify" | "mark_visited" | "mark_closed" | "cancel" | "reopen" }) => update({ data: vars }),
+    onSuccess: () => { toast.success("Deal updated"); qc.invalidateQueries({ queryKey: ["admin-leads"] }); },
+    onError: (e: any) => toast.error(e?.message ?? "Failed"),
+  });
+
+  return (
+    <div className="space-y-5">
+      <Tabs value={status} onValueChange={(v) => setStatus(v as LeadStatus)}>
+        <TabsList className="flex flex-wrap h-auto">
+          <TabsTrigger value="pending"><Clock className="w-4 h-4 mr-1.5" />Pending</TabsTrigger>
+          <TabsTrigger value="admin_verified"><ShieldCheck className="w-4 h-4 mr-1.5" />Verified</TabsTrigger>
+          <TabsTrigger value="visited">Visited</TabsTrigger>
+          <TabsTrigger value="booked">Booked</TabsTrigger>
+          <TabsTrigger value="cancelled">Cancelled</TabsTrigger>
+          <TabsTrigger value="closed">Closed</TabsTrigger>
+          <TabsTrigger value="all">All</TabsTrigger>
+        </TabsList>
+      </Tabs>
+
+      {isLoading ? (
+        <div className="flex justify-center py-12"><Loader2 className="w-6 h-6 animate-spin text-indigo" /></div>
+      ) : !data?.length ? (
+        <div className="text-center py-16 rounded-2xl bg-white ring-1 ring-border text-muted-foreground">No {status} deals.</div>
+      ) : (
+        <div className="grid gap-3">
+          {data.map((l: any) => {
+            const tone = LEAD_TONE[l.status] ?? "bg-muted text-muted-foreground";
+            const both = l.requester_confirmed_booking && l.owner_confirmed_booking;
+            const oneSided = (l.requester_confirmed_booking || l.owner_confirmed_booking) && !both;
+            return (
+              <div key={l.id} className="rounded-2xl bg-white ring-1 ring-border p-4 sm:p-5">
+                <div className="flex items-start justify-between flex-wrap gap-3">
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <Badge className={tone}>{l.status}</Badge>
+                      <span className="font-mono font-semibold text-navy">{l.deal_id}</span>
+                      {l.listings?.kind && <Badge variant="outline" className="text-xs">{KIND_LABELS[l.listings.kind as keyof typeof KIND_LABELS] ?? l.listings.kind}</Badge>}
+                    </div>
+                    <h3 className="mt-1.5 font-semibold text-navy truncate">{l.listings?.name ?? "Listing"} · {l.listings?.locality ?? ""}</h3>
+                    <p className="text-xs text-muted-foreground mt-1">Requested {new Date(l.created_at).toLocaleString("en-IN")}</p>
+                  </div>
+                  <a href={l.listings?.kind ? `${KIND_PATHS[l.listings.kind as keyof typeof KIND_PATHS]}/${l.listing_id}` : "#"} target="_blank" rel="noreferrer">
+                    <Button size="sm" variant="outline"><Eye className="w-3.5 h-3.5 mr-1.5" />Listing</Button>
+                  </a>
+                </div>
+
+                <div className="mt-3 grid sm:grid-cols-2 gap-3 text-sm">
+                  <div className="rounded-lg bg-background ring-1 ring-border p-3">
+                    <div className="text-[11px] uppercase tracking-wider text-muted-foreground font-semibold">Requester</div>
+                    <div className="mt-1 text-navy font-medium">{l.name}</div>
+                    <a href={`tel:${l.phone}`} className="text-xs text-indigo hover:underline inline-flex items-center gap-1"><Phone className="w-3 h-3" />{l.phone}</a>
+                    <div className="text-[11px] mt-1">
+                      Confirm: {l.requester_confirmed_booking ? <span className="text-mint font-semibold">Yes</span> : <span className="text-muted-foreground">No</span>}
+                    </div>
+                  </div>
+                  <div className="rounded-lg bg-background ring-1 ring-border p-3">
+                    <div className="text-[11px] uppercase tracking-wider text-muted-foreground font-semibold">Owner / Broker</div>
+                    <div className="mt-1 text-navy font-medium">{l.owner_name ?? "—"}</div>
+                    {l.owner_phone && <a href={`tel:${l.owner_phone}`} className="text-xs text-indigo hover:underline inline-flex items-center gap-1"><Phone className="w-3 h-3" />{l.owner_phone}</a>}
+                    <div className="text-[11px] mt-1">
+                      Confirm: {l.owner_confirmed_booking ? <span className="text-mint font-semibold">Yes</span> : <span className="text-muted-foreground">No</span>}
+                    </div>
+                  </div>
+                </div>
+
+                {l.message && (
+                  <div className="mt-3 rounded-lg bg-background ring-1 ring-border p-3 text-sm">
+                    <div className="text-[11px] uppercase tracking-wider text-muted-foreground font-semibold flex items-center gap-1"><MessageSquare className="w-3 h-3" />Message</div>
+                    <p className="mt-1 text-navy whitespace-pre-wrap">{l.message}</p>
+                  </div>
+                )}
+
+                {oneSided && (
+                  <div className="mt-3 rounded-lg bg-orange/10 text-orange ring-1 ring-orange/30 p-2.5 text-xs">
+                    Only one side has confirmed the booking — follow up with the other party before closing this deal.
+                  </div>
+                )}
+                {both && (
+                  <div className="mt-3 rounded-lg bg-mint/10 text-mint ring-1 ring-mint/30 p-2.5 text-xs">
+                    Both parties confirmed on {l.booking_confirmed_at ? new Date(l.booking_confirmed_at).toLocaleDateString("en-IN") : "—"}. Commission can be invoiced.
+                  </div>
+                )}
+
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {l.status === "pending" && (
+                    <Button size="sm" className="bg-mint hover:bg-mint/90 text-white" disabled={act.isPending}
+                      onClick={() => act.mutate({ id: l.id, action: "verify" })}>
+                      <ShieldCheck className="w-3.5 h-3.5 mr-1.5" />Verify & Reveal Contacts
+                    </Button>
+                  )}
+                  {l.status === "admin_verified" && (
+                    <>
+                      <Button size="sm" variant="outline" disabled={act.isPending}
+                        onClick={() => act.mutate({ id: l.id, action: "mark_visited" })}>Mark visited</Button>
+                      <Button size="sm" variant="ghost" disabled={act.isPending}
+                        onClick={() => act.mutate({ id: l.id, action: "unverify" })}>Unverify</Button>
+                    </>
+                  )}
+                  {(l.status === "visited" || l.status === "admin_verified" || l.status === "booked") && (
+                    <Button size="sm" variant="outline" disabled={act.isPending}
+                      onClick={() => act.mutate({ id: l.id, action: "mark_closed" })}>Close deal</Button>
+                  )}
+                  {l.status !== "cancelled" && l.status !== "closed" && (
+                    <Button size="sm" variant="ghost" className="text-destructive" disabled={act.isPending}
+                      onClick={() => { if (confirm("Cancel this deal request?")) act.mutate({ id: l.id, action: "cancel" }); }}>
+                      <XCircle className="w-3.5 h-3.5 mr-1.5" />Cancel
+                    </Button>
+                  )}
+                  {(l.status === "cancelled" || l.status === "closed") && (
+                    <Button size="sm" variant="ghost" disabled={act.isPending}
+                      onClick={() => act.mutate({ id: l.id, action: "reopen" })}>Reopen</Button>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 }
