@@ -2,15 +2,21 @@ import { createFileRoute, redirect } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { CheckCircle2, XCircle, Trash2, Loader2, ShieldCheck, Clock, Eye } from "lucide-react";
+import { CheckCircle2, XCircle, Trash2, Loader2, ShieldCheck, Clock, Eye, UserPlus, UserMinus, Users } from "lucide-react";
 import { Navbar } from "@/components/staywise/Navbar";
 import { Footer } from "@/components/staywise/Footer";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { adminListListings, adminSetListingStatus, adminDeleteListing } from "@/lib/listings.functions";
+import {
+  adminListListings, adminSetListingStatus, adminDeleteListing,
+  adminGrantRole, adminRevokeRole, adminListUsers,
+} from "@/lib/listings.functions";
 import { KIND_LABELS, KIND_PATHS } from "@/lib/types";
 
 export const Route = createFileRoute("/_authenticated/admin")({
