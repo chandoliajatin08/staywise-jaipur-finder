@@ -65,7 +65,13 @@ export function Navbar() {
                   </span>
                 </Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-48">
+              <DropdownMenuContent align="end" className="w-52">
+                <DropdownMenuItem onClick={() => navigate({ to: "/my-deals" as any })}>
+                  <Handshake className="w-4 h-4 mr-2" /> My Deals
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => navigate({ to: "/wishlist" as any })}>
+                  <Heart className="w-4 h-4 mr-2" /> Wishlist
+                </DropdownMenuItem>
                 {(isOwnerOrBroker || isAdmin) && (
                   <DropdownMenuItem onClick={() => navigate({ to: "/dashboard" as any })}>
                     <LayoutDashboard className="w-4 h-4 mr-2" /> Dashboard
