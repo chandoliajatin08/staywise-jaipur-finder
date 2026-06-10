@@ -13,6 +13,7 @@ import { Route as SearchRouteImport } from './routes/search'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as PgIdRouteImport } from './routes/pg.$id'
 import { Route as OwnersHouseIdRouteImport } from './routes/owners-house.$id'
+import { Route as FlatIdRouteImport } from './routes/flat.$id'
 
 const SearchRoute = SearchRouteImport.update({
   id: '/search',
@@ -34,16 +35,23 @@ const OwnersHouseIdRoute = OwnersHouseIdRouteImport.update({
   path: '/owners-house/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const FlatIdRoute = FlatIdRouteImport.update({
+  id: '/flat/$id',
+  path: '/flat/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/search': typeof SearchRoute
+  '/flat/$id': typeof FlatIdRoute
   '/owners-house/$id': typeof OwnersHouseIdRoute
   '/pg/$id': typeof PgIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/search': typeof SearchRoute
+  '/flat/$id': typeof FlatIdRoute
   '/owners-house/$id': typeof OwnersHouseIdRoute
   '/pg/$id': typeof PgIdRoute
 }
@@ -51,20 +59,28 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/search': typeof SearchRoute
+  '/flat/$id': typeof FlatIdRoute
   '/owners-house/$id': typeof OwnersHouseIdRoute
   '/pg/$id': typeof PgIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/search' | '/owners-house/$id' | '/pg/$id'
+  fullPaths: '/' | '/search' | '/flat/$id' | '/owners-house/$id' | '/pg/$id'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/search' | '/owners-house/$id' | '/pg/$id'
-  id: '__root__' | '/' | '/search' | '/owners-house/$id' | '/pg/$id'
+  to: '/' | '/search' | '/flat/$id' | '/owners-house/$id' | '/pg/$id'
+  id:
+    | '__root__'
+    | '/'
+    | '/search'
+    | '/flat/$id'
+    | '/owners-house/$id'
+    | '/pg/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   SearchRoute: typeof SearchRoute
+  FlatIdRoute: typeof FlatIdRoute
   OwnersHouseIdRoute: typeof OwnersHouseIdRoute
   PgIdRoute: typeof PgIdRoute
 }
@@ -99,15 +115,33 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OwnersHouseIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/flat/$id': {
+      id: '/flat/$id'
+      path: '/flat/$id'
+      fullPath: '/flat/$id'
+      preLoaderRoute: typeof FlatIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   SearchRoute: SearchRoute,
+  FlatIdRoute: FlatIdRoute,
   OwnersHouseIdRoute: OwnersHouseIdRoute,
   PgIdRoute: PgIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}
