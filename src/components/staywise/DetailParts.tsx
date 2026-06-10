@@ -3,7 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { DealIdModal } from "./DealIdModal";
 import {
-  MapPin, Home, Handshake, Video, Calendar, Heart, Flag, Lock, ExternalLink,
+  MapPin, Home, Handshake, Video, Calendar, Heart, Flag, Lock,
 } from "lucide-react";
 import type { Listing } from "@/lib/types";
 
