@@ -10,6 +10,7 @@ import {
   PhotosBlock, OverviewBlock, Section, Sidebar, NotFoundView,
 } from "@/components/staywise/DetailParts";
 import { getListing } from "@/lib/listings.functions";
+import { DealTracker } from "@/components/staywise/DealTracker";
 import type { Listing } from "@/lib/types";
 
 export const Route = createFileRoute("/pg/$id")({
@@ -74,6 +75,7 @@ function PgDetailView({ listing }: { listing: Listing }) {
           <div className="space-y-6 min-w-0">
             <PhotosBlock listing={listing} />
             <OverviewBlock listing={listing} kindLabel="PG" kindToneClass="bg-indigo/10 text-indigo" />
+            <DealTracker listingId={listing.id} />
             {rooms.length > 0 && (
               <Section title="Room Types & Pricing">
                 <div className="space-y-3">

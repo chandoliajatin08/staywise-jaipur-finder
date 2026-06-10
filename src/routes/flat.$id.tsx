@@ -11,6 +11,7 @@ import {
   OccupancyPricingTable, AgreementBlock, BhkPricingBlock,
 } from "@/components/staywise/DetailParts";
 import { getListing } from "@/lib/listings.functions";
+import { DealTracker } from "@/components/staywise/DealTracker";
 import type { Listing } from "@/lib/types";
 
 export const Route = createFileRoute("/flat/$id")({
@@ -65,6 +66,7 @@ function View({ listing }: { listing: Listing }) {
           <div className="space-y-6 min-w-0">
             <PhotosBlock listing={listing} />
             <OverviewBlock listing={listing} kindLabel="Flat" kindToneClass="bg-orange/10 text-orange" />
+            <DealTracker listingId={listing.id} />
 
             {f && (
               <Section title="Flat Details">

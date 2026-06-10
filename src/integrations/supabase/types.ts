@@ -16,34 +16,52 @@ export type Database = {
     Tables: {
       leads: {
         Row: {
+          admin_notes: string | null
+          admin_verified_at: string | null
+          booking_confirmed_at: string | null
           created_at: string
           deal_id: string
           id: string
           listing_id: string
           message: string | null
           name: string
+          owner_confirmed_booking: boolean
           phone: string
+          requester_confirmed_booking: boolean
           requester_id: string
+          status: string
         }
         Insert: {
+          admin_notes?: string | null
+          admin_verified_at?: string | null
+          booking_confirmed_at?: string | null
           created_at?: string
           deal_id: string
           id?: string
           listing_id: string
           message?: string | null
           name: string
+          owner_confirmed_booking?: boolean
           phone: string
+          requester_confirmed_booking?: boolean
           requester_id: string
+          status?: string
         }
         Update: {
+          admin_notes?: string | null
+          admin_verified_at?: string | null
+          booking_confirmed_at?: string | null
           created_at?: string
           deal_id?: string
           id?: string
           listing_id?: string
           message?: string | null
           name?: string
+          owner_confirmed_booking?: boolean
           phone?: string
+          requester_confirmed_booking?: boolean
           requester_id?: string
+          status?: string
         }
         Relationships: [
           {
@@ -299,6 +317,10 @@ export type Database = {
           _role: Database["public"]["Enums"]["app_role"]
           _user_id: string
         }
+        Returns: boolean
+      }
+      viewer_has_verified_lead: {
+        Args: { _listing_id: string }
         Returns: boolean
       }
     }

@@ -133,8 +133,13 @@ export const getListing = createServerFn({ method: "POST" })
     ];
     const signed = await signPhotos(admin, allPaths);
 
+    // Mask exact location for the public detail view. Address, maps_url and pincode
+    // are revealed only via getMyLeadForListing after an admin verifies the Deal ID.
     return {
       ...row,
+      address: null as string | null,
+      maps_url: null as string | null,
+      pincode: null as string | null,
       owner_display_name: profileRes.data?.display_name ?? null,
       photos: (photosRes.data ?? []).map((p) => ({ ...p, signed_url: signed[p.storage_path] })),
       videos: (videosRes.data ?? []).map((v) => ({ ...v, signed_url: signed[v.storage_path] })),
