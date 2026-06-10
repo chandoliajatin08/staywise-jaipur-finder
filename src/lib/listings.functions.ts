@@ -325,6 +325,21 @@ async function assertAdmin(supabase: any, userId: string) {
   if (!data) throw new Error("Forbidden");
 }
 
+async function findUserByEmail(
+  admin: Awaited<ReturnType<typeof adminClient>>,
+  email: string,
+) {
+  const target = email.trim().toLowerCase();
+  for (let page = 1; page <= 50; page++) {
+    const { data, error } = await admin.auth.admin.listUsers({ page, perPage: 200 });
+    if (error) throw new Error(error.message);
+    const hit = data.users.find((u) => (u.email ?? "").toLowerCase() === target);
+    if (hit) return hit;
+    if (data.users.length < 200) break;
+  }
+  return null;
+}
+
 // ---------- Admin: list every listing (with optional status filter) ----------
 export const adminListListings = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
