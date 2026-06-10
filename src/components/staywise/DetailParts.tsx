@@ -5,12 +5,10 @@ import { DealIdModal } from "./DealIdModal";
 import {
   MapPin, Home, Handshake, Video, Calendar, Heart, Flag, Lock, ExternalLink,
 } from "lucide-react";
-import type { Listing } from "@/lib/listings";
+import type { Listing } from "@/lib/types";
 
 export function ListedByStrip({ listing }: { listing: Listing }) {
-  const lb = listing.listedBy;
-  if (!lb) return null;
-  const isOwner = lb.kind === "owner";
+  const isOwner = listing.listed_by_kind === "owner";
   return (
     <div className={`rounded-xl p-4 ring-1 ${isOwner ? "bg-mint/10 ring-mint/30" : "bg-indigo/10 ring-indigo/30"}`}>
       <div className="flex items-start gap-3">
@@ -18,26 +16,22 @@ export function ListedByStrip({ listing }: { listing: Listing }) {
           {isOwner ? <Home className="w-5 h-5" /> : <Handshake className="w-5 h-5" />}
         </div>
         <div className="flex-1 min-w-0">
-          <div className="text-xs font-semibold uppercase tracking-wider {isOwner ? 'text-mint' : 'text-indigo'}">
-            <span className={isOwner ? "text-mint" : "text-indigo"}>
-              {isOwner ? "Owner" : "Broker"}
-            </span>
+          <div className={`text-xs font-semibold uppercase tracking-wider ${isOwner ? "text-mint" : "text-indigo"}`}>
+            {isOwner ? "Owner" : "Broker"}
           </div>
-          {lb.name && <div className="text-base font-semibold text-navy">{lb.name}</div>}
-          {!isOwner && lb.agency && <div className="text-sm text-muted-foreground">{lb.agency}</div>}
+          {listing.owner_display_name && <div className="text-base font-semibold text-navy">{listing.owner_display_name}</div>}
+          {!isOwner && listing.agency_name && <div className="text-sm text-muted-foreground">{listing.agency_name}</div>}
           {!isOwner && (
             <div className="text-xs text-muted-foreground mt-0.5">
-              {lb.rera ? `RERA: ${lb.rera}` : "No RERA provided"}
+              {listing.rera ? `RERA: ${listing.rera}` : "No RERA provided"}
             </div>
           )}
-          {isOwner && lb.ownerLivesHere && (
+          {isOwner && listing.owner_lives_here && (
             <div className="text-xs text-navy/70 mt-0.5 font-medium">Owner lives here</div>
           )}
-          {lb.memberSince && (
-            <div className="text-xs text-muted-foreground mt-1">
-              Member since {new Date(lb.memberSince).toLocaleDateString("en-IN", { month: "short", year: "numeric" })}
-            </div>
-          )}
+          <div className="text-xs text-muted-foreground mt-1">
+            Member since {new Date(listing.created_at).toLocaleDateString("en-IN", { month: "short", year: "numeric" })}
+          </div>
         </div>
       </div>
     </div>
@@ -45,41 +39,39 @@ export function ListedByStrip({ listing }: { listing: Listing }) {
 }
 
 export function PhotosBlock({ listing }: { listing: Listing }) {
-  const photos = listing.photos ?? [];
+  const photos = (listing.photos ?? []).filter((p) => p.signed_url);
   if (photos.length === 0) return null;
   const [hero, ...rest] = photos;
   const visibleRest = rest.slice(0, 4);
   const extra = photos.length - 5;
+  const video = listing.videos?.[0];
   return (
     <div>
       <div className="rounded-2xl overflow-hidden ring-1 ring-border bg-white">
-        <img src={hero} alt={listing.name ?? "Listing photo"} className="w-full h-[280px] sm:h-[400px] object-cover" />
+        <img src={hero.signed_url} alt={listing.name ?? "Listing photo"} className="w-full h-[280px] sm:h-[400px] object-cover" />
       </div>
       {visibleRest.length > 0 && (
         <div className="mt-3 grid grid-cols-2 gap-3">
           {visibleRest.map((p, i) => (
-            <div key={i} className="relative rounded-xl overflow-hidden ring-1 ring-border bg-white">
-              <img src={p} alt="" className="w-full h-32 sm:h-40 object-cover" />
+            <div key={p.id} className="relative rounded-xl overflow-hidden ring-1 ring-border bg-white">
+              <img src={p.signed_url} alt="" className="w-full h-32 sm:h-40 object-cover" />
               {i === visibleRest.length - 1 && extra > 0 && (
-                <button className="absolute inset-0 bg-navy/60 text-white font-semibold flex items-center justify-center">
-                  View all {photos.length} photos
-                </button>
+                <div className="absolute inset-0 bg-navy/60 text-white font-semibold flex items-center justify-center">
+                  +{extra} more
+                </div>
               )}
             </div>
           ))}
         </div>
       )}
-      <div className="mt-3 flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
-        {listing.photosUploadedAt && (
-          <span>Photos uploaded on {new Date(listing.photosUploadedAt).toLocaleDateString("en-IN")}</span>
-        )}
-        {listing.videoUrl && (
-          <a href={listing.videoUrl} target="_blank" rel="noreferrer"
-            className="inline-flex items-center gap-1.5 rounded-full bg-navy text-white px-3 py-1 font-medium">
+      {video?.signed_url && (
+        <div className="mt-3">
+          <a href={video.signed_url} target="_blank" rel="noreferrer"
+            className="inline-flex items-center gap-1.5 rounded-full bg-navy text-white px-3 py-1.5 text-sm font-medium">
             <Video className="w-3.5 h-3.5" /> Watch Video Tour
           </a>
-        )}
-      </div>
+        </div>
+      )}
     </div>
   );
 }
@@ -90,9 +82,7 @@ export function OverviewBlock({ listing, kindLabel, kindToneClass }: {
   return (
     <div className="space-y-4">
       <div className="flex items-start gap-3 flex-wrap">
-        {listing.name && (
-          <h1 className="text-2xl sm:text-3xl font-bold text-navy">{listing.name}</h1>
-        )}
+        {listing.name && <h1 className="text-2xl sm:text-3xl font-bold text-navy">{listing.name}</h1>}
         <span className={`inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold ${kindToneClass}`}>
           {kindLabel}
         </span>
@@ -102,8 +92,8 @@ export function OverviewBlock({ listing, kindLabel, kindToneClass }: {
           <MapPin className="w-4 h-4 mt-0.5 text-indigo flex-shrink-0" />
           <div>
             {[listing.address, listing.locality, "Jaipur"].filter(Boolean).join(", ")}
-            {listing.mapsUrl && (
-              <a href={listing.mapsUrl} target="_blank" rel="noreferrer"
+            {listing.maps_url && (
+              <a href={listing.maps_url} target="_blank" rel="noreferrer"
                 className="ml-2 inline-flex items-center gap-1 text-indigo hover:underline">
                 View on Maps <ExternalLink className="w-3 h-3" />
               </a>
@@ -127,7 +117,7 @@ export function Section({ title, children }: { title: string; children: ReactNod
 
 export function Sidebar({ listing, startingPrice, seatsText }: {
   listing: Listing;
-  startingPrice?: number;
+  startingPrice?: number | null;
   seatsText?: string;
 }) {
   const [modalOpen, setModalOpen] = useState(false);
@@ -153,10 +143,7 @@ export function Sidebar({ listing, startingPrice, seatsText }: {
             <div className="mt-1 text-sm text-navy">{seatsText}</div>
           </div>
         )}
-        <Button
-          onClick={() => setModalOpen(true)}
-          className="mt-5 w-full h-12 bg-orange hover:bg-orange/90 text-white font-semibold"
-        >
+        <Button onClick={() => setModalOpen(true)} className="mt-5 w-full h-12 bg-orange hover:bg-orange/90 text-white font-semibold">
           <Lock className="w-4 h-4 mr-2" />
           Request Contact — Protected by StayWise
         </Button>
@@ -174,9 +161,7 @@ export function Sidebar({ listing, startingPrice, seatsText }: {
           </button>
         </div>
       </div>
-      <DealIdModal open={modalOpen} onOpenChange={setModalOpen} />
-      {/* Suppress unused param */}
-      <span className="hidden">{listing.id}</span>
+      <DealIdModal open={modalOpen} onOpenChange={setModalOpen} listingId={listing.id} />
     </aside>
   );
 }
@@ -189,7 +174,7 @@ export function NotFoundView({ backTo, backLabel }: { backTo: string; backLabel:
       </div>
       <h1 className="mt-5 text-2xl font-semibold text-navy">Listing not found</h1>
       <p className="mt-2 text-sm text-muted-foreground">
-        This property may have been removed, or no listing has been uploaded for this link yet.
+        This property may have been removed, or is awaiting verification.
       </p>
       <Link to={backTo} className="inline-flex mt-6">
         <Button className="bg-indigo hover:bg-indigo/90 text-white">{backLabel}</Button>
