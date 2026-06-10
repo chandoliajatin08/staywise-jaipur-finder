@@ -316,3 +316,83 @@ export const registerVideo = createServerFn({ method: "POST" })
     if (error) throw new Error(error.message);
     return { ok: true };
   });
+
+// ---------- Admin: assert admin role ----------
+async function assertAdmin(supabase: any, userId: string) {
+  const { data, error } = await supabase
+    .from("user_roles").select("role").eq("user_id", userId).eq("role", "admin").maybeSingle();
+  if (error) throw new Error(error.message);
+  if (!data) throw new Error("Forbidden");
+}
+
+// ---------- Admin: list every listing (with optional status filter) ----------
+export const adminListListings = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data: unknown) =>
+    z.object({ status: z.enum(["pending", "verified", "rejected", "all"]).default("pending") }).parse(data),
+  )
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context.supabase, context.userId);
+    const admin = await adminClient();
+    let q = admin
+      .from("listings")
+      .select("id, kind, listed_by_kind, name, locality, address, audience, starting_price, status, created_at, owner_id, agency_name, rera")
+      .order("created_at", { ascending: false });
+    if (data.status !== "all") q = q.eq("status", data.status);
+    const { data: rows, error } = await q;
+    if (error) throw new Error(error.message);
+
+    const ids = (rows ?? []).map((r) => r.id);
+    const ownerIds = Array.from(new Set((rows ?? []).map((r) => r.owner_id).filter(Boolean)));
+    let coverMap: Record<string, string> = {};
+    let profMap: Record<string, { display_name: string | null; phone: string | null }> = {};
+    if (ids.length) {
+      const { data: photos } = await admin
+        .from("listing_photos").select("listing_id, storage_path, sort_order")
+        .in("listing_id", ids).order("sort_order");
+      const first = new Map<string, string>();
+      (photos ?? []).forEach((p) => { if (!first.has(p.listing_id)) first.set(p.listing_id, p.storage_path); });
+      const signed = await signPhotos(admin, Array.from(first.values()));
+      first.forEach((path, lid) => { if (signed[path]) coverMap[lid] = signed[path]; });
+    }
+    if (ownerIds.length) {
+      const { data: profs } = await admin
+        .from("profiles").select("id, display_name, phone").in("id", ownerIds);
+      (profs ?? []).forEach((p) => { profMap[p.id] = { display_name: p.display_name, phone: p.phone }; });
+    }
+    return (rows ?? []).map((r) => ({
+      ...r,
+      cover_url: coverMap[r.id] ?? null,
+      owner_name: profMap[r.owner_id]?.display_name ?? null,
+      owner_phone: profMap[r.owner_id]?.phone ?? null,
+    }));
+  });
+
+// ---------- Admin: set listing status (verify / reject / pending) ----------
+export const adminSetListingStatus = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data: unknown) =>
+    z.object({
+      id: z.string().uuid(),
+      status: z.enum(["pending", "verified", "rejected"]),
+    }).parse(data),
+  )
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context.supabase, context.userId);
+    const { error } = await context.supabase
+      .from("listings").update({ status: data.status }).eq("id", data.id);
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+
+// ---------- Admin: delete any listing ----------
+export const adminDeleteListing = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data: unknown) => z.object({ id: z.string().uuid() }).parse(data))
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context.supabase, context.userId);
+    const admin = await adminClient();
+    const { error } = await admin.from("listings").delete().eq("id", data.id);
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });

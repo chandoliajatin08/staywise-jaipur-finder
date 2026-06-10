@@ -1,5 +1,5 @@
 import { Link, useNavigate } from "@tanstack/react-router";
-import { Shield, LogOut, LayoutDashboard, User as UserIcon } from "lucide-react";
+import { Shield, LogOut, LayoutDashboard, User as UserIcon, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
 import {
@@ -7,8 +7,9 @@ import {
 } from "@/components/ui/dropdown-menu";
 
 export function Navbar() {
-  const { user, signOut, isOwnerOrBroker } = useAuth();
+  const { user, signOut, isOwnerOrBroker, isAdmin } = useAuth();
   const navigate = useNavigate();
+  const canListProperty = isOwnerOrBroker || isAdmin;
 
   return (
     <header className="sticky top-0 z-40 w-full bg-white shadow-sm border-b border-border">
@@ -22,9 +23,16 @@ export function Navbar() {
 
         <nav className="hidden md:flex items-center gap-8 text-sm font-medium text-navy">
           <Link to="/search" className="hover:text-indigo transition-colors">Browse</Link>
-          <Link to="/list-property" className="hover:text-indigo transition-colors">List Property</Link>
-          {isOwnerOrBroker && (
+          {canListProperty && (
+            <Link to="/list-property" className="hover:text-indigo transition-colors">List Property</Link>
+          )}
+          {(isOwnerOrBroker || isAdmin) && (
             <Link to={"/dashboard" as any} className="hover:text-indigo transition-colors">Dashboard</Link>
+          )}
+          {isAdmin && (
+            <Link to={"/admin" as any} className="hover:text-indigo transition-colors inline-flex items-center gap-1">
+              <ShieldCheck className="w-4 h-4" /> Admin
+            </Link>
           )}
         </nav>
 
@@ -40,9 +48,16 @@ export function Navbar() {
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-48">
-                <DropdownMenuItem onClick={() => navigate({ to: "/dashboard" as any })}>
-                  <LayoutDashboard className="w-4 h-4 mr-2" /> Dashboard
-                </DropdownMenuItem>
+                {(isOwnerOrBroker || isAdmin) && (
+                  <DropdownMenuItem onClick={() => navigate({ to: "/dashboard" as any })}>
+                    <LayoutDashboard className="w-4 h-4 mr-2" /> Dashboard
+                  </DropdownMenuItem>
+                )}
+                {isAdmin && (
+                  <DropdownMenuItem onClick={() => navigate({ to: "/admin" as any })}>
+                    <ShieldCheck className="w-4 h-4 mr-2" /> Admin
+                  </DropdownMenuItem>
+                )}
                 <DropdownMenuSeparator />
                 <DropdownMenuItem onClick={async () => { await signOut(); navigate({ to: "/" }); }}>
                   <LogOut className="w-4 h-4 mr-2" /> Sign out
@@ -62,3 +77,4 @@ export function Navbar() {
     </header>
   );
 }
+
