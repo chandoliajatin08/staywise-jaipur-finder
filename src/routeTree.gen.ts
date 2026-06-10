@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as SearchRouteImport } from './routes/search'
+import { Route as SafetyRouteImport } from './routes/safety'
 import { Route as ListPropertyRouteImport } from './routes/list-property'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AboutRouteImport } from './routes/about'
@@ -26,6 +27,11 @@ import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/
 const SearchRoute = SearchRouteImport.update({
   id: '/search',
   path: '/search',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SafetyRoute = SafetyRouteImport.update({
+  id: '/safety',
+  path: '/safety',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ListPropertyRoute = ListPropertyRouteImport.update({
@@ -93,6 +99,7 @@ export interface FileRoutesByFullPath {
   '/about': typeof AboutRoute
   '/auth': typeof AuthRoute
   '/list-property': typeof ListPropertyRoute
+  '/safety': typeof SafetyRoute
   '/search': typeof SearchRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
@@ -107,6 +114,7 @@ export interface FileRoutesByTo {
   '/about': typeof AboutRoute
   '/auth': typeof AuthRoute
   '/list-property': typeof ListPropertyRoute
+  '/safety': typeof SafetyRoute
   '/search': typeof SearchRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
@@ -123,6 +131,7 @@ export interface FileRoutesById {
   '/about': typeof AboutRoute
   '/auth': typeof AuthRoute
   '/list-property': typeof ListPropertyRoute
+  '/safety': typeof SafetyRoute
   '/search': typeof SearchRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
@@ -139,6 +148,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/auth'
     | '/list-property'
+    | '/safety'
     | '/search'
     | '/admin'
     | '/dashboard'
@@ -153,6 +163,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/auth'
     | '/list-property'
+    | '/safety'
     | '/search'
     | '/admin'
     | '/dashboard'
@@ -168,6 +179,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/auth'
     | '/list-property'
+    | '/safety'
     | '/search'
     | '/_authenticated/admin'
     | '/_authenticated/dashboard'
@@ -184,6 +196,7 @@ export interface RootRouteChildren {
   AboutRoute: typeof AboutRoute
   AuthRoute: typeof AuthRoute
   ListPropertyRoute: typeof ListPropertyRoute
+  SafetyRoute: typeof SafetyRoute
   SearchRoute: typeof SearchRoute
   FlatIdRoute: typeof FlatIdRoute
   OwnersHouseIdRoute: typeof OwnersHouseIdRoute
@@ -197,6 +210,13 @@ declare module '@tanstack/react-router' {
       path: '/search'
       fullPath: '/search'
       preLoaderRoute: typeof SearchRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/safety': {
+      id: '/safety'
+      path: '/safety'
+      fullPath: '/safety'
+      preLoaderRoute: typeof SafetyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/list-property': {
@@ -309,6 +329,7 @@ const rootRouteChildren: RootRouteChildren = {
   AboutRoute: AboutRoute,
   AuthRoute: AuthRoute,
   ListPropertyRoute: ListPropertyRoute,
+  SafetyRoute: SafetyRoute,
   SearchRoute: SearchRoute,
   FlatIdRoute: FlatIdRoute,
   OwnersHouseIdRoute: OwnersHouseIdRoute,
