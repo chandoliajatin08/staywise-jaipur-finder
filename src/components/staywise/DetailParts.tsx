@@ -232,22 +232,48 @@ export function Sidebar({ listing, startingPrice, seatsText }: {
           <Lock className="w-4 h-4 mr-2" />
           Request Contact — Protected by StayWise
         </Button>
-        <div className="mt-4 space-y-2">
-          <button className="w-full flex items-center gap-2 rounded-lg ring-1 ring-border px-4 py-2.5 text-sm font-medium text-navy hover:bg-background">
-            <Calendar className="w-4 h-4 text-indigo" /> Schedule a Visit
-          </button>
-          <button className="w-full flex items-center gap-2 rounded-lg ring-1 ring-border px-4 py-2.5 text-sm font-medium text-navy hover:bg-background">
-            <Heart className="w-4 h-4 text-indigo" /> Save to Wishlist
-          </button>
-        </div>
-        <div className="mt-4 text-center">
-          <button className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-destructive">
-            <Flag className="w-3 h-3" /> Report this Listing
-          </button>
+        <div className="mt-4">
+          <WishlistButton listingId={listing.id} />
         </div>
       </div>
       <DealIdModal open={modalOpen} onOpenChange={setModalOpen} listingId={listing.id} />
     </aside>
+  );
+}
+
+function WishlistButton({ listingId }: { listingId: string }) {
+  const { user } = useAuth();
+  const navigate = useNavigate();
+  const toggle = useServerFn(toggleWishlist);
+  const check = useServerFn(isInWishlist);
+  const [saved, setSaved] = useState(false);
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    if (!user) { setSaved(false); return; }
+    check({ data: { listing_id: listingId } }).then((r) => setSaved(r.saved)).catch(() => {});
+  }, [user, listingId]);
+
+  const onClick = async () => {
+    if (!user) { navigate({ to: "/auth" }); return; }
+    setLoading(true);
+    try {
+      const res = await toggle({ data: { listing_id: listingId } });
+      setSaved(res.saved);
+      toast.success(res.saved ? "Saved to wishlist" : "Removed from wishlist");
+    } catch (e: any) {
+      toast.error(e?.message ?? "Failed");
+    } finally { setLoading(false); }
+  };
+
+  return (
+    <button onClick={onClick} disabled={loading}
+      className={`w-full flex items-center justify-center gap-2 rounded-lg ring-1 px-4 py-2.5 text-sm font-medium transition ${
+        saved ? "bg-orange/10 ring-orange/30 text-orange" : "ring-border text-navy hover:bg-background"
+      }`}>
+      {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Heart className={`w-4 h-4 ${saved ? "fill-orange" : "text-indigo"}`} />}
+      {saved ? "Saved to Wishlist" : "Save to Wishlist"}
+    </button>
   );
 }
 
