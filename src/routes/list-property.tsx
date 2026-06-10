@@ -323,16 +323,9 @@ function ListPropertyPage() {
           )}
         </Card>
 
-        {form.kind === "flat" && (
-          <Card title="4. Flat details & pricing">
-            <div className="grid sm:grid-cols-2 gap-3">
-              <div>
-                <Label>BHK</Label>
-                <Select value={form.bhk} onValueChange={(v) => set("bhk", v)}>
-                  <SelectTrigger className="mt-1.5"><SelectValue placeholder="Select" /></SelectTrigger>
-                  <SelectContent>{["1RK","1BHK","2BHK","3BHK","4BHK+"].map((b) => <SelectItem key={b} value={b}>{b}</SelectItem>)}</SelectContent>
-                </Select>
-              </div>
+        {(form.kind === "flat" || form.kind === "owners-house" || form.kind === "room") && (
+          <Card title="4. Rent by BHK & occupancy">
+            <div className="grid sm:grid-cols-2 gap-3 mb-4">
               <div>
                 <Label>Furnishing</Label>
                 <Select value={form.furnishing} onValueChange={(v) => set("furnishing", v)}>
@@ -340,29 +333,67 @@ function ListPropertyPage() {
                   <SelectContent>{["Fully Furnished","Semi","Unfurnished"].map((f) => <SelectItem key={f} value={f}>{f}</SelectItem>)}</SelectContent>
                 </Select>
               </div>
-              <div><Label>Rent / month (₹) *</Label><Input type="number" value={form.flatRent} onChange={(e) => set("flatRent", e.target.value)} className="mt-1.5" /></div>
-              <div><Label>Security Deposit (₹)</Label><Input type="number" value={form.flatDeposit} onChange={(e) => set("flatDeposit", e.target.value)} className="mt-1.5" /></div>
             </div>
 
-            <div className="mt-5 rounded-xl bg-background ring-1 ring-border p-4">
-              <div className="flex items-center justify-between mb-2">
-                <div>
-                  <div className="text-sm font-semibold text-navy">Pricing by occupancy</div>
-                  <div className="text-xs text-muted-foreground">e.g. 6 people in a 3BHK → ₹X / person / month. Set what you want to charge per group size.</div>
-                </div>
-              </div>
-              <div className="space-y-2">
-                {form.pricingTiers.map((t, i) => (
-                  <div key={i} className="grid grid-cols-2 sm:grid-cols-5 gap-2 items-end">
-                    <div><Label className="text-xs"># People</Label><Input type="number" min={1} value={t.people} onChange={(e) => set("pricingTiers", form.pricingTiers.map((x, j) => j === i ? { ...x, people: e.target.value } : x))} className="mt-1" placeholder="6" /></div>
-                    <div><Label className="text-xs">Rent ₹/mo</Label><Input type="number" value={t.rent} onChange={(e) => set("pricingTiers", form.pricingTiers.map((x, j) => j === i ? { ...x, rent: e.target.value } : x))} className="mt-1" placeholder="30000" /></div>
-                    <div><Label className="text-xs">Deposit</Label><Input type="number" value={t.deposit} onChange={(e) => set("pricingTiers", form.pricingTiers.map((x, j) => j === i ? { ...x, deposit: e.target.value } : x))} className="mt-1" /></div>
-                    <div className="sm:col-span-1"><Label className="text-xs">Notes</Label><Input value={t.notes} onChange={(e) => set("pricingTiers", form.pricingTiers.map((x, j) => j === i ? { ...x, notes: e.target.value } : x))} className="mt-1" placeholder="incl. wifi" /></div>
-                    <Button type="button" variant="outline" size="icon" onClick={() => set("pricingTiers", form.pricingTiers.filter((_, j) => j !== i))} disabled={form.pricingTiers.length === 1}><Trash2 className="w-4 h-4 text-destructive" /></Button>
+            <p className="text-xs text-muted-foreground mb-3">
+              Set rent per BHK based on how many people will live there. Example: in a 3BHK with 6 people, rent ₹26,000; with 5 people, ₹25,000.
+              You can mark each BHK as <strong>negotiable</strong> so users know they can discuss the price with you.
+            </p>
+
+            <div className="space-y-4">
+              {form.bhkPricing.map((b, bi) => {
+                const updateBhk = (patch: Partial<BhkPricingForm>) =>
+                  set("bhkPricing", form.bhkPricing.map((x, j) => j === bi ? { ...x, ...patch } : x));
+                const updateTier = (ti: number, patch: Partial<OccupancyTierForm>) =>
+                  updateBhk({ tiers: b.tiers.map((t, j) => j === ti ? { ...t, ...patch } : t) });
+                return (
+                  <div key={bi} className="rounded-xl ring-1 ring-border bg-background p-4">
+                    <div className="flex flex-wrap items-end gap-3 mb-3">
+                      <div className="min-w-[140px]">
+                        <Label className="text-xs">BHK / Unit</Label>
+                        <Select value={b.bhk} onValueChange={(v) => updateBhk({ bhk: v })}>
+                          <SelectTrigger className="mt-1"><SelectValue placeholder="Select" /></SelectTrigger>
+                          <SelectContent>{BHK_PRESETS.map((p) => <SelectItem key={p} value={p}>{p}</SelectItem>)}</SelectContent>
+                        </Select>
+                      </div>
+                      <div className="w-32">
+                        <Label className="text-xs">Deposit (₹)</Label>
+                        <Input type="number" value={b.deposit} onChange={(e) => updateBhk({ deposit: e.target.value })} className="mt-1" placeholder="50000" />
+                      </div>
+                      <label className="flex items-center gap-2 text-sm text-navy h-9">
+                        <Checkbox checked={b.negotiable} onCheckedChange={(c) => updateBhk({ negotiable: !!c })} />
+                        Price is negotiable
+                      </label>
+                      <Button type="button" variant="outline" size="icon" className="ml-auto"
+                        onClick={() => set("bhkPricing", form.bhkPricing.filter((_, j) => j !== bi))}
+                        disabled={form.bhkPricing.length === 1}>
+                        <Trash2 className="w-4 h-4 text-destructive" />
+                      </Button>
+                    </div>
+
+                    <div className="text-xs font-semibold text-navy uppercase tracking-wider mb-1.5">Rent by number of people</div>
+                    <div className="space-y-2">
+                      {b.tiers.map((t, ti) => (
+                        <div key={ti} className="grid grid-cols-[1fr_1fr_auto] gap-2 items-end">
+                          <div><Label className="text-xs">People</Label><Input type="number" min={1} value={t.people} onChange={(e) => updateTier(ti, { people: e.target.value })} className="mt-1" placeholder="e.g. 6" /></div>
+                          <div><Label className="text-xs">Rent ₹/month</Label><Input type="number" value={t.rent} onChange={(e) => updateTier(ti, { rent: e.target.value })} className="mt-1" placeholder="26000" /></div>
+                          <Button type="button" variant="outline" size="icon"
+                            onClick={() => updateBhk({ tiers: b.tiers.filter((_, j) => j !== ti) })}
+                            disabled={b.tiers.length === 1}>
+                            <Trash2 className="w-4 h-4 text-destructive" />
+                          </Button>
+                        </div>
+                      ))}
+                      <Button type="button" variant="outline" size="sm" onClick={() => updateBhk({ tiers: [...b.tiers, emptyTier()] })}>
+                        <Plus className="w-4 h-4 mr-1" /> Add occupancy tier
+                      </Button>
+                    </div>
                   </div>
-                ))}
-                <Button type="button" variant="outline" size="sm" onClick={() => set("pricingTiers", [...form.pricingTiers, { people: "", rent: "", deposit: "", notes: "" }])}><Plus className="w-4 h-4 mr-1" /> Add occupancy tier</Button>
-              </div>
+                );
+              })}
+              <Button type="button" variant="outline" size="sm" onClick={() => set("bhkPricing", [...form.bhkPricing, emptyBhk()])}>
+                <Plus className="w-4 h-4 mr-1" /> Add another BHK
+              </Button>
             </div>
           </Card>
         )}
