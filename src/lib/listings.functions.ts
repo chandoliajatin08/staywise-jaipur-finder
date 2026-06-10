@@ -1,0 +1,318 @@
+import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+
+const SIGNED_URL_TTL = 3600; // 1 hour
+
+async function adminClient() {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  return supabaseAdmin;
+}
+
+async function signPhotos(admin: Awaited<ReturnType<typeof adminClient>>, paths: string[]) {
+  if (paths.length === 0) return {} as Record<string, string>;
+  const { data } = await admin.storage.from("listing-media").createSignedUrls(paths, SIGNED_URL_TTL);
+  const map: Record<string, string> = {};
+  (data ?? []).forEach((d) => { if (d.path && d.signedUrl) map[d.path] = d.signedUrl; });
+  return map;
+}
+
+// ---------- Public: list verified listings with filters ----------
+const FiltersSchema = z.object({
+  kind: z.enum(["pg", "owners-house", "flat", "room"]).optional(),
+  audience: z.enum(["boys", "girls", "any"]).optional(),
+  localities: z.array(z.string()).optional(),
+  maxBudget: z.number().int().positive().optional(),
+  minBudget: z.number().int().positive().optional(),
+  bhk: z.array(z.string()).optional(),
+  amenities: z.array(z.string()).optional(),
+  sort: z.enum(["newest", "price-asc", "price-desc"]).default("newest"),
+  page: z.number().int().min(1).default(1),
+  pageSize: z.number().int().min(1).max(48).default(12),
+});
+
+export const browseListings = createServerFn({ method: "POST" })
+  .inputValidator((data: unknown) => FiltersSchema.parse(data))
+  .handler(async ({ data }) => {
+    const admin = await adminClient();
+    let q = admin
+      .from("listings")
+      .select("id, kind, listed_by_kind, name, locality, address, audience, starting_price, amenities, status, created_at, flat", { count: "exact" })
+      .eq("status", "verified");
+
+    if (data.kind) q = q.eq("kind", data.kind);
+    if (data.audience && data.audience !== "any") q = q.eq("audience", data.audience);
+    if (data.localities?.length) q = q.in("locality", data.localities);
+    if (data.maxBudget) q = q.lte("starting_price", data.maxBudget);
+    if (data.minBudget) q = q.gte("starting_price", data.minBudget);
+    if (data.amenities?.length) q = q.contains("amenities", data.amenities);
+
+    if (data.sort === "newest") q = q.order("created_at", { ascending: false });
+    if (data.sort === "price-asc") q = q.order("starting_price", { ascending: true, nullsFirst: false });
+    if (data.sort === "price-desc") q = q.order("starting_price", { ascending: false, nullsFirst: false });
+
+    const from = (data.page - 1) * data.pageSize;
+    q = q.range(from, from + data.pageSize - 1);
+
+    const { data: rows, count, error } = await q;
+    if (error) throw new Error(error.message);
+
+    // Filter BHK in memory (jsonb)
+    let filtered = rows ?? [];
+    if (data.bhk?.length) {
+      filtered = filtered.filter((r) => {
+        const bhk = (r.flat as { bhk?: string } | null)?.bhk;
+        return bhk && data.bhk!.includes(bhk);
+      });
+    }
+
+    // Get first photo per listing
+    const ids = filtered.map((r) => r.id);
+    let photosMap: Record<string, string> = {};
+    if (ids.length) {
+      const { data: photos } = await admin
+        .from("listing_photos")
+        .select("listing_id, storage_path, sort_order")
+        .in("listing_id", ids)
+        .order("sort_order", { ascending: true });
+      const firstByListing = new Map<string, string>();
+      (photos ?? []).forEach((p) => {
+        if (!firstByListing.has(p.listing_id)) firstByListing.set(p.listing_id, p.storage_path);
+      });
+      const paths = Array.from(firstByListing.values());
+      const signed = await signPhotos(admin, paths);
+      filtered.forEach((r) => {
+        const path = firstByListing.get(r.id);
+        if (path && signed[path]) photosMap[r.id] = signed[path];
+      });
+    }
+
+    return {
+      total: count ?? 0,
+      page: data.page,
+      pageSize: data.pageSize,
+      results: filtered.map((r) => ({
+        ...r,
+        cover_url: photosMap[r.id] ?? null,
+      })),
+    };
+  });
+
+// ---------- Public: distinct localities for filter UI ----------
+export const getLocalities = createServerFn({ method: "GET" }).handler(async () => {
+  const admin = await adminClient();
+  const { data } = await admin.from("listings").select("locality").eq("status", "verified").not("locality", "is", null);
+  const set = new Set<string>();
+  (data ?? []).forEach((r) => { if (r.locality) set.add(r.locality); });
+  return Array.from(set).sort();
+});
+
+// ---------- Public: full listing by id (only if verified, unless owner) ----------
+export const getListing = createServerFn({ method: "POST" })
+  .inputValidator((data: unknown) => z.object({ id: z.string().uuid() }).parse(data))
+  .handler(async ({ data }) => {
+    const admin = await adminClient();
+    const { data: row, error } = await admin
+      .from("listings")
+      .select("*")
+      .eq("id", data.id)
+      .maybeSingle();
+    if (error) throw new Error(error.message);
+    if (!row) return null;
+    if (row.status !== "verified") return null;
+
+    const [photosRes, videosRes, profileRes] = await Promise.all([
+      admin.from("listing_photos").select("id, storage_path, sort_order, category").eq("listing_id", row.id).order("sort_order"),
+      admin.from("listing_videos").select("id, storage_path").eq("listing_id", row.id),
+      admin.from("profiles").select("display_name").eq("id", row.owner_id).maybeSingle(),
+    ]);
+
+    const allPaths = [
+      ...(photosRes.data ?? []).map((p) => p.storage_path),
+      ...(videosRes.data ?? []).map((v) => v.storage_path),
+    ];
+    const signed = await signPhotos(admin, allPaths);
+
+    return {
+      ...row,
+      owner_display_name: profileRes.data?.display_name ?? null,
+      photos: (photosRes.data ?? []).map((p) => ({ ...p, signed_url: signed[p.storage_path] })),
+      videos: (videosRes.data ?? []).map((v) => ({ ...v, signed_url: signed[v.storage_path] })),
+    };
+  });
+
+// ---------- Authenticated: my listings ----------
+export const getMyListings = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { data, error } = await context.supabase
+      .from("listings")
+      .select("id, kind, name, locality, status, starting_price, created_at, listed_by_kind")
+      .eq("owner_id", context.userId)
+      .order("created_at", { ascending: false });
+    if (error) throw new Error(error.message);
+
+    const ids = (data ?? []).map((l) => l.id);
+    let coverMap: Record<string, string> = {};
+    let leadsMap: Record<string, number> = {};
+    if (ids.length) {
+      const admin = await adminClient();
+      const [photosRes, leadsRes] = await Promise.all([
+        admin.from("listing_photos").select("listing_id, storage_path, sort_order").in("listing_id", ids).order("sort_order"),
+        admin.from("leads").select("listing_id").in("listing_id", ids),
+      ]);
+      const first = new Map<string, string>();
+      (photosRes.data ?? []).forEach((p) => { if (!first.has(p.listing_id)) first.set(p.listing_id, p.storage_path); });
+      const signed = await signPhotos(admin, Array.from(first.values()));
+      first.forEach((path, lid) => { if (signed[path]) coverMap[lid] = signed[path]; });
+      (leadsRes.data ?? []).forEach((l) => { leadsMap[l.listing_id] = (leadsMap[l.listing_id] ?? 0) + 1; });
+    }
+
+    return (data ?? []).map((l) => ({
+      ...l,
+      cover_url: coverMap[l.id] ?? null,
+      leads_count: leadsMap[l.id] ?? 0,
+    }));
+  });
+
+// ---------- Authenticated: my leads ----------
+export const getMyIncomingLeads = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { data, error } = await context.supabase
+      .from("leads")
+      .select("id, deal_id, name, phone, created_at, listing_id, listings!inner(name, owner_id)")
+      .eq("listings.owner_id", context.userId)
+      .order("created_at", { ascending: false });
+    if (error) throw new Error(error.message);
+    return data ?? [];
+  });
+
+// ---------- Authenticated: delete my listing ----------
+export const deleteMyListing = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data: unknown) => z.object({ id: z.string().uuid() }).parse(data))
+  .handler(async ({ data, context }) => {
+    const { error } = await context.supabase.from("listings").delete().eq("id", data.id);
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+
+// ---------- Authenticated: claim owner/broker role ----------
+export const claimRole = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data: unknown) => z.object({ role: z.enum(["owner", "broker"]) }).parse(data))
+  .handler(async ({ data, context }) => {
+    const { error } = await context.supabase
+      .from("user_roles")
+      .insert({ user_id: context.userId, role: data.role });
+    // Ignore duplicate
+    if (error && !error.message.includes("duplicate")) throw new Error(error.message);
+    return { ok: true };
+  });
+
+// ---------- Authenticated: create listing draft (then upload media client-side) ----------
+const CreateListingSchema = z.object({
+  kind: z.enum(["pg", "owners-house", "flat", "room"]),
+  listed_by_kind: z.enum(["owner", "broker"]),
+  name: z.string().trim().min(2).max(120),
+  address: z.string().trim().max(300).optional().nullable(),
+  locality: z.string().trim().min(2).max(80),
+  pincode: z.string().trim().regex(/^\d{6}$/).optional().nullable(),
+  audience: z.enum(["boys", "girls", "any"]).optional().nullable(),
+  maps_url: z.string().url().max(500).optional().nullable(),
+  starting_price: z.number().int().positive().max(10000000).optional().nullable(),
+  agency_name: z.string().trim().max(120).optional().nullable(),
+  rera: z.string().trim().max(80).optional().nullable(),
+  owner_lives_here: z.boolean().optional().nullable(),
+  flat: z.record(z.string(), z.unknown()).optional().nullable(),
+  room_types: z.array(z.record(z.string(), z.unknown())).optional().nullable(),
+  owner_spaces: z.array(z.record(z.string(), z.unknown())).optional().nullable(),
+  included: z.array(z.string()).optional().nullable(),
+  extra_charges: z.array(z.string()).optional().nullable(),
+  available_spaces: z.array(z.string()).optional().nullable(),
+  amenities: z.array(z.string()).optional().nullable(),
+  rules: z.record(z.string(), z.unknown()).optional().nullable(),
+  food: z.record(z.string(), z.unknown()).optional().nullable(),
+});
+
+export const createListing = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data: unknown) => CreateListingSchema.parse(data))
+  .handler(async ({ data, context }) => {
+    // Brokers cannot list owner's house
+    if (data.kind === "owners-house" && data.listed_by_kind === "broker") {
+      throw new Error("Brokers cannot list an Owner's House.");
+    }
+    // Ensure role exists
+    await context.supabase
+      .from("user_roles")
+      .insert({ user_id: context.userId, role: data.listed_by_kind })
+      .then(() => {}, () => {}); // ignore dup
+
+    const { data: row, error } = await context.supabase
+      .from("listings")
+      .insert({
+        owner_id: context.userId,
+        kind: data.kind,
+        listed_by_kind: data.listed_by_kind,
+        name: data.name,
+        address: data.address,
+        locality: data.locality,
+        pincode: data.pincode,
+        audience: data.audience,
+        maps_url: data.maps_url,
+        starting_price: data.starting_price,
+        agency_name: data.agency_name,
+        rera: data.rera,
+        owner_lives_here: data.owner_lives_here ?? false,
+        flat: (data.flat ?? null) as any,
+        room_types: (data.room_types ?? null) as any,
+        owner_spaces: (data.owner_spaces ?? null) as any,
+        included: data.included ?? null,
+        extra_charges: data.extra_charges ?? null,
+        available_spaces: data.available_spaces ?? null,
+        amenities: data.amenities ?? null,
+        rules: (data.rules ?? null) as any,
+        food: (data.food ?? null) as any,
+        status: "pending",
+      })
+      .select("id")
+      .single();
+    if (error) throw new Error(error.message);
+    return { id: row.id };
+  });
+
+// ---------- Authenticated: register uploaded photo/video paths ----------
+export const registerPhotos = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data: unknown) =>
+    z.object({
+      listing_id: z.string().uuid(),
+      paths: z.array(z.string().min(1)).min(4).max(15),
+    }).parse(data),
+  )
+  .handler(async ({ data, context }) => {
+    // RLS will reject if listing isn't owned by user
+    const rows = data.paths.map((p, i) => ({
+      listing_id: data.listing_id,
+      storage_path: p,
+      sort_order: i,
+    }));
+    const { error } = await context.supabase.from("listing_photos").insert(rows);
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+
+export const registerVideo = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data: unknown) =>
+    z.object({ listing_id: z.string().uuid(), path: z.string().min(1) }).parse(data),
+  )
+  .handler(async ({ data, context }) => {
+    const { error } = await context.supabase
+      .from("listing_videos")
+      .insert({ listing_id: data.listing_id, storage_path: data.path });
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
