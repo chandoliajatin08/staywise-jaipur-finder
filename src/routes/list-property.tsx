@@ -457,7 +457,29 @@ function ListPropertyPage() {
           </div>
         </Card>
 
-        <Card title="7. Confirm">
+        <Card title="7. Agreement & important info">
+          <div className="grid sm:grid-cols-3 gap-3">
+            <div>
+              <Label>Agreement duration</Label>
+              <Input value={form.agreementDuration} onChange={(e) => set("agreementDuration", e.target.value)} className="mt-1.5" placeholder="11 months" />
+            </div>
+            <div>
+              <Label>Lock-in period</Label>
+              <Input value={form.lockIn} onChange={(e) => set("lockIn", e.target.value)} className="mt-1.5" placeholder="3 months" />
+            </div>
+            <div>
+              <Label>Notice period</Label>
+              <Input value={form.noticePeriod} onChange={(e) => set("noticePeriod", e.target.value)} className="mt-1.5" placeholder="1 month" />
+            </div>
+            <div className="sm:col-span-3">
+              <Label>Other terms users must know</Label>
+              <Textarea value={form.termsNotes} onChange={(e) => set("termsNotes", e.target.value)} className="mt-1.5" rows={4} placeholder="Police verification required, registered rent agreement, society NOC, maintenance charges, etc." />
+            </div>
+          </div>
+          <p className="mt-3 text-xs text-muted-foreground">This information will be visible to users on your listing page so they know the terms before contacting you.</p>
+        </Card>
+
+        <Card title="8. Confirm">
           <label className="flex items-start gap-2 text-sm">
             <Checkbox checked={form.agreed} onCheckedChange={(c) => set("agreed", !!c)} className="mt-0.5" />
             <span>I agree to pay <strong>₹2,000 commission</strong> to StayWise only when a tenant joins through this listing. There is no fee for listing or for unsuccessful leads.</span>
