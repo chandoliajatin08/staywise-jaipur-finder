@@ -87,20 +87,19 @@ export function OverviewBlock({ listing, kindLabel, kindToneClass }: {
           {kindLabel}
         </span>
       </div>
-      {(listing.address || listing.locality) && (
-        <div className="flex items-start gap-2 text-sm text-muted-foreground">
-          <MapPin className="w-4 h-4 mt-0.5 text-indigo flex-shrink-0" />
-          <div>
-            {[listing.address, listing.locality, "Jaipur"].filter(Boolean).join(", ")}
-            {listing.maps_url && (
-              <a href={listing.maps_url} target="_blank" rel="noreferrer"
-                className="ml-2 inline-flex items-center gap-1 text-indigo hover:underline">
-                View on Maps <ExternalLink className="w-3 h-3" />
-              </a>
-            )}
+      <div className="flex items-start gap-2 text-sm text-muted-foreground">
+        <MapPin className="w-4 h-4 mt-0.5 text-indigo flex-shrink-0" />
+        <div>
+          {[listing.locality, "Jaipur"].filter(Boolean).join(", ")}
+          <span className="ml-2 inline-flex items-center gap-1 rounded-full bg-orange/10 text-orange ring-1 ring-orange/30 px-2 py-0.5 text-[11px] font-semibold">
+            <Lock className="w-3 h-3" /> Exact address hidden
+          </span>
+          <div className="mt-1 text-xs text-muted-foreground">
+            For your safety and the owner's, the exact address and map link are revealed only after StayWise admin verifies your Deal ID.
           </div>
         </div>
-      )}
+      </div>
+
       <ListedByStrip listing={listing} />
     </div>
   );
