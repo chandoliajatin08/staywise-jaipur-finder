@@ -1,5 +1,5 @@
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
-import { Shield, LogOut, LayoutDashboard, User as UserIcon, ShieldCheck, ArrowLeft } from "lucide-react";
+import { Shield, LogOut, LayoutDashboard, User as UserIcon, ShieldCheck, ArrowLeft, Heart, Handshake } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
 import {
