@@ -8,8 +8,13 @@ export type Audience = "boys" | "girls" | "any";
 export interface OccupancyTier {
   people?: number;
   rentPerMonth?: number;
+}
+
+export interface BhkPricing {
+  bhk?: string;
+  negotiable?: boolean;
   deposit?: number;
-  notes?: string;
+  tiers?: OccupancyTier[];
 }
 
 export interface FlatDetails {
@@ -25,6 +30,7 @@ export interface FlatDetails {
   deposit?: number;
   available?: boolean;
   pricingTiers?: OccupancyTier[];
+  bhkPricing?: BhkPricing[];
 }
 
 export interface RoomTypeRow {
