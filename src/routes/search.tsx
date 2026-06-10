@@ -124,10 +124,19 @@ function SearchPage() {
       <Navbar />
       <main className="flex-1">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 py-6 lg:py-8">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <h1 className="text-lg sm:text-xl font-semibold text-navy">
-              {isLoading ? "Loading…" : `${total} result${total === 1 ? "" : "s"} in Jaipur`}
+              {isLoading ? "Loading…" : `${total} verified result${total === 1 ? "" : "s"} in Jaipur`}
+              {filters.kind && <span className="ml-2 text-sm text-muted-foreground font-normal">· {filters.kind === "owners-house" ? "Owner's House" : filters.kind.toUpperCase()}</span>}
             </h1>
+            <div className="flex-1 sm:max-w-xs">
+              <input
+                value={q}
+                onChange={(e) => setQ(e.target.value)}
+                placeholder="Search locality, name…"
+                className="w-full h-10 px-3 rounded-lg ring-1 ring-border bg-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo"
+              />
+            </div>
             <div className="flex items-center gap-2">
               <Sheet>
                 <SheetTrigger asChild>
