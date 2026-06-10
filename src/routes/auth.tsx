@@ -21,7 +21,7 @@ export const Route = createFileRoute("/auth")({
 });
 
 function AuthPage() {
-  const { user } = useAuth();
+  const { user, isAdmin, isOwnerOrBroker, loading } = useAuth();
   const navigate = useNavigate();
   const [mode, setMode] = useState<"email" | "phone">("email");
   const [tab, setTab] = useState<"signin" | "signup">("signin");
@@ -33,15 +33,18 @@ function AuthPage() {
   const [phone, setPhone] = useState("");
   const [otp, setOtp] = useState("");
   const [otpSent, setOtpSent] = useState(false);
-  const [loading, setLoading] = useState(false);
+  const [loadingForm, setLoadingForm] = useState(false);
 
   useEffect(() => {
-    if (user) {
-      const params = new URLSearchParams(window.location.search);
-      const redirect = params.get("redirect") || "/dashboard";
-      navigate({ to: redirect as any });
-    }
-  }, [user, navigate]);
+    if (!user || loading) return;
+    const params = new URLSearchParams(window.location.search);
+    const explicit = params.get("redirect");
+    if (explicit) { navigate({ to: explicit as any }); return; }
+    // Role-aware default: owners/brokers/admin → dashboard, regular users → home
+    if (isAdmin) navigate({ to: "/admin" as any });
+    else if (isOwnerOrBroker) navigate({ to: "/dashboard" as any });
+    else navigate({ to: "/" });
+  }, [user, loading, isAdmin, isOwnerOrBroker, navigate]);
 
   const handleEmail = async () => {
     setLoading(true);
