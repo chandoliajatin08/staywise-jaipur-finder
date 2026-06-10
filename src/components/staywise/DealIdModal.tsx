@@ -13,8 +13,9 @@ import { useAuth } from "@/hooks/useAuth";
 import { toast } from "sonner";
 
 export function DealIdModal({
-  open, onOpenChange, listingId,
-}: { open: boolean; onOpenChange: (v: boolean) => void; listingId: string }) {
+  open, onOpenChange, listingId, intent = "contact",
+}: { open: boolean; onOpenChange: (v: boolean) => void; listingId: string; intent?: "contact" | "visit" }) {
+  const isVisit = intent === "visit";
   const { user } = useAuth();
   const navigate = useNavigate();
   const submit = useServerFn(submitLead);
