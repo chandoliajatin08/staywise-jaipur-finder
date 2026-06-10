@@ -1,10 +1,14 @@
-import { useState, type ReactNode } from "react";
-import { Link } from "@tanstack/react-router";
+import { useState, useEffect, type ReactNode } from "react";
+import { Link, useNavigate } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
 import { Button } from "@/components/ui/button";
 import { DealIdModal } from "./DealIdModal";
 import {
-  MapPin, Home, Handshake, Video, Calendar, Heart, Flag, Lock,
+  MapPin, Home, Handshake, Video, Heart, Lock, Loader2,
 } from "lucide-react";
+import { toggleWishlist, isInWishlist } from "@/lib/wishlist.functions";
+import { useAuth } from "@/hooks/useAuth";
+import { toast } from "sonner";
 import type { Listing } from "@/lib/types";
 
 export function ListedByStrip({ listing }: { listing: Listing }) {
