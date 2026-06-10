@@ -21,7 +21,7 @@ export const Route = createFileRoute("/auth")({
 });
 
 function AuthPage() {
-  const { user } = useAuth();
+  const { user, isAdmin, isOwnerOrBroker, loading } = useAuth();
   const navigate = useNavigate();
   const [mode, setMode] = useState<"email" | "phone">("email");
   const [tab, setTab] = useState<"signin" | "signup">("signin");
@@ -33,18 +33,21 @@ function AuthPage() {
   const [phone, setPhone] = useState("");
   const [otp, setOtp] = useState("");
   const [otpSent, setOtpSent] = useState(false);
-  const [loading, setLoading] = useState(false);
+  const [loadingForm, setLoadingForm] = useState(false);
 
   useEffect(() => {
-    if (user) {
-      const params = new URLSearchParams(window.location.search);
-      const redirect = params.get("redirect") || "/dashboard";
-      navigate({ to: redirect as any });
-    }
-  }, [user, navigate]);
+    if (!user || loading) return;
+    const params = new URLSearchParams(window.location.search);
+    const explicit = params.get("redirect");
+    if (explicit) { navigate({ to: explicit as any }); return; }
+    // Role-aware default: owners/brokers/admin → dashboard, regular users → home
+    if (isAdmin) navigate({ to: "/admin" as any });
+    else if (isOwnerOrBroker) navigate({ to: "/dashboard" as any });
+    else navigate({ to: "/" });
+  }, [user, loading, isAdmin, isOwnerOrBroker, navigate]);
 
   const handleEmail = async () => {
-    setLoading(true);
+    setLoadingForm(true);
     try {
       if (tab === "signup") {
         const { error } = await supabase.auth.signUp({
@@ -63,11 +66,11 @@ function AuthPage() {
       }
     } catch (e: any) {
       toast.error(e.message ?? "Sign in failed");
-    } finally { setLoading(false); }
+    } finally { setLoadingForm(false); }
   };
 
   const sendOtp = async () => {
-    setLoading(true);
+    setLoadingForm(true);
     try {
       const fullPhone = phone.startsWith("+") ? phone : `+91${phone.replace(/\D/g, "")}`;
       const { error } = await supabase.auth.signInWithOtp({ phone: fullPhone });
@@ -76,11 +79,11 @@ function AuthPage() {
       toast.success("OTP sent to your phone.");
     } catch (e: any) {
       toast.error(e.message ?? "Could not send OTP");
-    } finally { setLoading(false); }
+    } finally { setLoadingForm(false); }
   };
 
   const verifyOtp = async () => {
-    setLoading(true);
+    setLoadingForm(true);
     try {
       const fullPhone = phone.startsWith("+") ? phone : `+91${phone.replace(/\D/g, "")}`;
       const { error } = await supabase.auth.verifyOtp({ phone: fullPhone, token: otp, type: "sms" });
@@ -88,15 +91,15 @@ function AuthPage() {
       toast.success("Signed in.");
     } catch (e: any) {
       toast.error(e.message ?? "Invalid OTP");
-    } finally { setLoading(false); }
+    } finally { setLoadingForm(false); }
   };
 
   const google = async () => {
-    setLoading(true);
+    setLoadingForm(true);
     try {
       const res = await lovable.auth.signInWithOAuth("google", { redirect_uri: window.location.origin });
       if (res.error) toast.error(res.error.message ?? "Google sign-in failed");
-    } finally { setLoading(false); }
+    } finally { setLoadingForm(false); }
   };
 
   return (
@@ -112,7 +115,7 @@ function AuthPage() {
         <div className="bg-white rounded-2xl ring-1 ring-border p-6 shadow-sm">
           <Button
             onClick={google}
-            disabled={loading}
+            disabled={loadingForm}
             className="w-full h-11 bg-white text-navy border border-border hover:bg-background gap-2"
           >
             <svg className="w-5 h-5" viewBox="0 0 24 24" aria-hidden="true">
@@ -137,9 +140,9 @@ function AuthPage() {
             <TabsContent value="signin" className="mt-6 space-y-4">
               <ModeSwitch mode={mode} setMode={setMode} />
               {mode === "email" ? (
-                <EmailForm tab="signin" {...{ email, setEmail, password, setPassword, loading, onSubmit: handleEmail }} />
+                <EmailForm tab="signin" {...{ email, setEmail, password, setPassword, loading: loadingForm, onSubmit: handleEmail }} />
               ) : (
-                <PhoneForm {...{ phone, setPhone, otp, setOtp, otpSent, loading, sendOtp, verifyOtp }} />
+                <PhoneForm {...{ phone, setPhone, otp, setOtp, otpSent, loading: loadingForm, sendOtp, verifyOtp }} />
               )}
             </TabsContent>
 
@@ -151,10 +154,10 @@ function AuthPage() {
                     <Label>Full name</Label>
                     <Input value={displayName} onChange={(e) => setDisplayName(e.target.value)} className="mt-1.5" />
                   </div>
-                  <EmailForm tab="signup" {...{ email, setEmail, password, setPassword, loading, onSubmit: handleEmail }} />
+                  <EmailForm tab="signup" {...{ email, setEmail, password, setPassword, loading: loadingForm, onSubmit: handleEmail }} />
                 </>
               ) : (
-                <PhoneForm {...{ phone, setPhone, otp, setOtp, otpSent, loading, sendOtp, verifyOtp }} />
+                <PhoneForm {...{ phone, setPhone, otp, setOtp, otpSent, loading: loadingForm, sendOtp, verifyOtp }} />
               )}
             </TabsContent>
           </Tabs>
@@ -181,7 +184,7 @@ function ModeSwitch({ mode, setMode }: { mode: "email" | "phone"; setMode: (m: "
   );
 }
 
-function EmailForm({ tab, email, setEmail, password, setPassword, loading, onSubmit }: any) {
+function EmailForm({ tab, email, setEmail, password, setPassword, loading: loadingForm, onSubmit }: any) {
   return (
     <form onSubmit={(e) => { e.preventDefault(); onSubmit(); }} className="space-y-3">
       <div>
@@ -192,14 +195,14 @@ function EmailForm({ tab, email, setEmail, password, setPassword, loading, onSub
         <Label>Password</Label>
         <Input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={6} className="mt-1.5" />
       </div>
-      <Button type="submit" className="w-full bg-indigo hover:bg-indigo/90 text-white" disabled={loading}>
+      <Button type="submit" className="w-full bg-indigo hover:bg-indigo/90 text-white" disabled={loadingForm}>
         {tab === "signin" ? "Sign in" : "Create account"}
       </Button>
     </form>
   );
 }
 
-function PhoneForm({ phone, setPhone, otp, setOtp, otpSent, loading, sendOtp, verifyOtp }: any) {
+function PhoneForm({ phone, setPhone, otp, setOtp, otpSent, loading: loadingForm, sendOtp, verifyOtp }: any) {
   return (
     <div className="space-y-3">
       <div>
@@ -216,7 +219,7 @@ function PhoneForm({ phone, setPhone, otp, setOtp, otpSent, loading, sendOtp, ve
         </div>
       )}
       <Button className="w-full bg-indigo hover:bg-indigo/90 text-white"
-        onClick={otpSent ? verifyOtp : sendOtp} disabled={loading}>
+        onClick={otpSent ? verifyOtp : sendOtp} disabled={loadingForm}>
         {otpSent ? "Verify & continue" : "Send OTP"}
       </Button>
     </div>

@@ -1,7 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { z } from "zod";
 import { SlidersHorizontal, Home, Loader2, MapPin } from "lucide-react";
 import { Navbar } from "@/components/staywise/Navbar";
 import { Footer } from "@/components/staywise/Footer";
@@ -13,7 +14,14 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/co
 import { browseListings, getLocalities } from "@/lib/listings.functions";
 import { KIND_LABELS, KIND_PATHS, type PropertyKind } from "@/lib/types";
 
+const SearchParamsSchema = z.object({
+  kind: z.enum(["pg", "owners-house", "flat", "room"]).optional().catch(undefined),
+  q: z.string().optional().catch(undefined),
+  maxBudget: z.coerce.number().int().positive().optional().catch(undefined),
+});
+
 export const Route = createFileRoute("/search")({
+  validateSearch: (s) => SearchParamsSchema.parse(s),
   head: () => ({
     meta: [
       { title: "Browse Stays in Jaipur — StayWise" },
@@ -49,10 +57,28 @@ const defaults: FilterState = {
 };
 
 function SearchPage() {
-  const [filters, setFilters] = useState<FilterState>(defaults);
+  const urlSearch = Route.useSearch();
+  const [filters, setFilters] = useState<FilterState>(() => ({
+    ...defaults,
+    kind: urlSearch.kind ?? null,
+    budget: urlSearch.maxBudget ?? defaults.budget,
+    budgetTouched: urlSearch.maxBudget != null,
+  }));
+  const [q, setQ] = useState<string>(urlSearch.q ?? "");
   const [sort, setSort] = useState<"newest" | "price-asc" | "price-desc">("newest");
   const browse = useServerFn(browseListings);
   const fetchLocalities = useServerFn(getLocalities);
+
+  // Keep state in sync when URL search params change (home tabs/category links)
+  useEffect(() => {
+    setFilters((f) => ({
+      ...f,
+      kind: urlSearch.kind ?? null,
+      budget: urlSearch.maxBudget ?? f.budget,
+      budgetTouched: urlSearch.maxBudget != null ? true : f.budgetTouched,
+    }));
+    setQ(urlSearch.q ?? "");
+  }, [urlSearch.kind, urlSearch.maxBudget, urlSearch.q]);
 
   const queryArgs = useMemo(() => ({
     kind: filters.kind ?? undefined,
@@ -70,8 +96,16 @@ function SearchPage() {
   });
   const { data: localities } = useQuery({ queryKey: ["localities"], queryFn: () => fetchLocalities() });
 
-  const results = data?.results ?? [];
-  const total = data?.total ?? 0;
+  const allResults = data?.results ?? [];
+  const qNorm = q.trim().toLowerCase();
+  const results = qNorm
+    ? allResults.filter((r: any) =>
+        (r.locality ?? "").toLowerCase().includes(qNorm) ||
+        (r.name ?? "").toLowerCase().includes(qNorm) ||
+        (r.address ?? "").toLowerCase().includes(qNorm),
+      )
+    : allResults;
+  const total = qNorm ? results.length : (data?.total ?? 0);
   const activeCount = useMemo(() => {
     let n = 0;
     if (filters.kind) n++;
@@ -90,10 +124,19 @@ function SearchPage() {
       <Navbar />
       <main className="flex-1">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 py-6 lg:py-8">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <h1 className="text-lg sm:text-xl font-semibold text-navy">
-              {isLoading ? "Loading…" : `${total} result${total === 1 ? "" : "s"} in Jaipur`}
+              {isLoading ? "Loading…" : `${total} verified result${total === 1 ? "" : "s"} in Jaipur`}
+              {filters.kind && <span className="ml-2 text-sm text-muted-foreground font-normal">· {filters.kind === "owners-house" ? "Owner's House" : filters.kind.toUpperCase()}</span>}
             </h1>
+            <div className="flex-1 sm:max-w-xs">
+              <input
+                value={q}
+                onChange={(e) => setQ(e.target.value)}
+                placeholder="Search locality, name…"
+                className="w-full h-10 px-3 rounded-lg ring-1 ring-border bg-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo"
+              />
+            </div>
             <div className="flex items-center gap-2">
               <Sheet>
                 <SheetTrigger asChild>

@@ -214,11 +214,11 @@ function HowItWorks() {
 
 function PropertyTypes() {
   const types = [
-    { icon: Home, tone: "bg-indigo/10 text-indigo", title: "PG", desc: "Managed paying guest accommodation. Meals, rules and care included.", cta: "Browse PGs" },
-    { icon: Users, tone: "bg-mint/10 text-mint", title: "Owner's House", desc: "Live in a portion or room inside an owner's home. Family environment.", cta: "Browse Owner's Houses" },
-    { icon: Building2, tone: "bg-orange/10 text-orange", title: "Flat", desc: "Independent flat. Full privacy, your own space.", cta: "Browse Flats" },
-    { icon: ChefHat, tone: "bg-navy/10 text-navy", title: "Room with Kitchen", desc: "Single room with attached or shared kitchen access.", cta: "Browse Rooms" },
-  ];
+    { kind: "pg", icon: Home, tone: "bg-indigo/10 text-indigo", title: "PG", desc: "Managed paying guest accommodation. Meals, rules and care included.", cta: "Browse PGs" },
+    { kind: "owners-house", icon: Users, tone: "bg-mint/10 text-mint", title: "Owner's House", desc: "Live in a portion or room inside an owner's home. Family environment.", cta: "Browse Owner's Houses" },
+    { kind: "flat", icon: Building2, tone: "bg-orange/10 text-orange", title: "Flat", desc: "Independent flat. Full privacy, your own space.", cta: "Browse Flats" },
+    { kind: "room", icon: ChefHat, tone: "bg-navy/10 text-navy", title: "Room with Kitchen", desc: "Single room with attached or shared kitchen access.", cta: "Browse Rooms" },
+  ] as const;
   return (
     <section className="py-20 sm:py-24 bg-white">
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
@@ -235,7 +235,7 @@ function PropertyTypes() {
               </div>
               <h3 className="mt-5 text-xl font-semibold text-navy">{t.title}</h3>
               <p className="mt-2 text-sm text-muted-foreground flex-1">{t.desc}</p>
-              <Link to="/search" className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-indigo hover:gap-2.5 transition-all">
+              <Link to="/search" search={{ kind: t.kind } as any} className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-indigo hover:gap-2.5 transition-all">
                 {t.cta} <ArrowRight className="w-4 h-4" />
               </Link>
             </div>
