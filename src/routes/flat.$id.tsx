@@ -80,7 +80,12 @@ function View({ listing }: { listing: Listing }) {
                 </dl>
               </Section>
             )}
-            {f?.pricingTiers && f.pricingTiers.length > 0 && (
+            {f?.bhkPricing && f.bhkPricing.length > 0 && (
+              <Section title="Rent by BHK & Occupancy">
+                <BhkPricingBlock bhkPricing={f.bhkPricing} />
+              </Section>
+            )}
+            {(!f?.bhkPricing || f.bhkPricing.length === 0) && f?.pricingTiers && f.pricingTiers.length > 0 && (
               <Section title="Pricing by Occupancy">
                 <OccupancyPricingTable tiers={f.pricingTiers} />
               </Section>
