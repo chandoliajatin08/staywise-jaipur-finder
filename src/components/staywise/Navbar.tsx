@@ -15,7 +15,7 @@ export function Navbar() {
 
         <nav className="hidden md:flex items-center gap-8 text-sm font-medium text-navy">
           <Link to="/search" className="hover:text-indigo transition-colors">Browse</Link>
-          <a href="#list" className="hover:text-indigo transition-colors">List Property</a>
+          <Link to="/list-property" className="hover:text-indigo transition-colors">List Property</Link>
         </nav>
 
         <div className="flex items-center gap-2">
