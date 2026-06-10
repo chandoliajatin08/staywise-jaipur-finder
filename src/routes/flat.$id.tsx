@@ -80,6 +80,18 @@ function View({ listing }: { listing: Listing }) {
                 </dl>
               </Section>
             )}
+            {f?.pricingTiers && f.pricingTiers.length > 0 && (
+              <Section title="Pricing by Occupancy">
+                <OccupancyPricingTable tiers={f.pricingTiers} />
+              </Section>
+            )}
+
+            {listing.rules && (
+              <Section title="Agreement & Important Info">
+                <AgreementBlock rules={listing.rules} />
+              </Section>
+            )}
+
 
             {included.length > 0 && (
               <Section title="Included in Rent">
