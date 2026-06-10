@@ -20,6 +20,7 @@ export type Database = {
           deal_id: string
           id: string
           listing_id: string
+          message: string | null
           name: string
           phone: string
           requester_id: string
@@ -29,6 +30,7 @@ export type Database = {
           deal_id: string
           id?: string
           listing_id: string
+          message?: string | null
           name: string
           phone: string
           requester_id: string
@@ -38,6 +40,7 @@ export type Database = {
           deal_id?: string
           id?: string
           listing_id?: string
+          message?: string | null
           name?: string
           phone?: string
           requester_id?: string
