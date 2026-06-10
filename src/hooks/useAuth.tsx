@@ -10,6 +10,7 @@ interface AuthState {
   roles: Role[];
   loading: boolean;
   isOwnerOrBroker: boolean;
+  isAdmin: boolean;
   refreshRoles: () => Promise<void>;
   signOut: () => Promise<void>;
 }
@@ -48,6 +49,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const value: AuthState = {
     user, session, roles, loading,
     isOwnerOrBroker: roles.includes("owner") || roles.includes("broker"),
+    isAdmin: roles.includes("admin"),
     refreshRoles: () => loadRoles(user?.id),
     signOut: async () => { await supabase.auth.signOut(); },
   };
