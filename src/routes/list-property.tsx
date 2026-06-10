@@ -61,6 +61,8 @@ const MAX_PHOTOS = 15;
 const MIN_PHOTOS = 4;
 const MAX_VIDEO_MB = 30;
 
+interface OccupancyTierForm { people: string; rent: string; deposit: string; notes: string }
+
 interface FormState {
   role: ListedByKind | null;
   agency: string;
@@ -79,10 +81,16 @@ interface FormState {
   furnishing: string;
   flatRent: string;
   flatDeposit: string;
+  pricingTiers: OccupancyTierForm[];
   // pg
   roomTypes: RoomTypeRow[];
   included: string[];
   amenities: string[];
+  // agreement
+  agreementDuration: string;
+  lockIn: string;
+  noticePeriod: string;
+  termsNotes: string;
   agreed: boolean;
   // media
   photos: File[];
@@ -94,8 +102,10 @@ const initialForm: FormState = {
   name: "", address: "", locality: "", pincode: "", audience: "", mapsUrl: "",
   startingPrice: "", ownerLivesHere: false,
   bhk: "", furnishing: "", flatRent: "", flatDeposit: "",
+  pricingTiers: [{ people: "", rent: "", deposit: "", notes: "" }],
   roomTypes: [{}],
   included: [], amenities: [],
+  agreementDuration: "", lockIn: "", noticePeriod: "", termsNotes: "",
   agreed: false,
   photos: [], video: null,
 };
