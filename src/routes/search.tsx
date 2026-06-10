@@ -22,7 +22,7 @@ export const Route = createFileRoute("/search")({
   component: SearchPage,
 });
 
-type PropertyType = "pg" | "flat" | "room";
+type PropertyType = "pg" | "owners-house" | "flat" | "room";
 
 interface FilterState {
   type: PropertyType | null;
@@ -180,7 +180,8 @@ function FiltersPanel({
       <Group title="Property Type">
         <Chips
           options={[
-            { v: "pg", label: "PG with Owner" },
+            { v: "pg", label: "PG" },
+            { v: "owners-house", label: "Owner's House" },
             { v: "flat", label: "Flat" },
             { v: "room", label: "Room-Kitchen" },
           ]}
