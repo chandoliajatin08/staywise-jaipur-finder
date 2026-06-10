@@ -325,6 +325,21 @@ async function assertAdmin(supabase: any, userId: string) {
   if (!data) throw new Error("Forbidden");
 }
 
+async function findUserByEmail(
+  admin: Awaited<ReturnType<typeof adminClient>>,
+  email: string,
+) {
+  const target = email.trim().toLowerCase();
+  for (let page = 1; page <= 50; page++) {
+    const { data, error } = await admin.auth.admin.listUsers({ page, perPage: 200 });
+    if (error) throw new Error(error.message);
+    const hit = data.users.find((u) => (u.email ?? "").toLowerCase() === target);
+    if (hit) return hit;
+    if (data.users.length < 200) break;
+  }
+  return null;
+}
+
 // ---------- Admin: list every listing (with optional status filter) ----------
 export const adminListListings = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
@@ -409,16 +424,14 @@ export const adminGrantRole = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     await assertAdmin(context.supabase, context.userId);
     const admin = await adminClient();
-    // Find user by email via admin auth API
-    const { data: usersPage, error: listErr } = await admin.auth.admin.listUsers({ page: 1, perPage: 200 });
-    if (listErr) throw new Error(listErr.message);
-    const match = usersPage.users.find((u) => (u.email ?? "").toLowerCase() === data.email.toLowerCase());
-    if (!match) throw new Error(`No user found with email ${data.email}. Ask them to sign in once first.`);
+    const match = await findUserByEmail(admin, data.email);
+    if (!match) throw new Error(`No account exists for ${data.email}. Ask them to sign in with Google once at /auth, then grant the role.`);
     const { error } = await admin.from("user_roles")
       .insert({ user_id: match.id, role: data.role });
     if (error && !error.message.includes("duplicate")) throw new Error(error.message);
     return { ok: true, userId: match.id };
   });
+
 
 // ---------- Admin: revoke role from user by email ----------
 export const adminRevokeRole = createServerFn({ method: "POST" })
@@ -436,10 +449,9 @@ export const adminRevokeRole = createServerFn({ method: "POST" })
       throw new Error("Cannot revoke the primary admin's role.");
     }
     const admin = await adminClient();
-    const { data: usersPage, error: listErr } = await admin.auth.admin.listUsers({ page: 1, perPage: 200 });
-    if (listErr) throw new Error(listErr.message);
-    const match = usersPage.users.find((u) => (u.email ?? "").toLowerCase() === data.email.toLowerCase());
-    if (!match) throw new Error(`No user found with email ${data.email}.`);
+    const match = await findUserByEmail(admin, data.email);
+    if (!match) throw new Error(`No account exists for ${data.email}.`);
+
     const { error } = await admin.from("user_roles")
       .delete().eq("user_id", match.id).eq("role", data.role);
     if (error) throw new Error(error.message);
@@ -452,16 +464,21 @@ export const adminListUsers = createServerFn({ method: "GET" })
   .handler(async ({ context }) => {
     await assertAdmin(context.supabase, context.userId);
     const admin = await adminClient();
-    const { data: usersPage, error: listErr } = await admin.auth.admin.listUsers({ page: 1, perPage: 200 });
-    if (listErr) throw new Error(listErr.message);
-    const ids = usersPage.users.map((u) => u.id);
+    const all: Array<{ id: string; email: string | undefined; created_at: string | undefined }> = [];
+    for (let page = 1; page <= 50; page++) {
+      const { data, error } = await admin.auth.admin.listUsers({ page, perPage: 200 });
+      if (error) throw new Error(error.message);
+      all.push(...data.users.map((u) => ({ id: u.id, email: u.email, created_at: u.created_at })));
+      if (data.users.length < 200) break;
+    }
+    const ids = all.map((u) => u.id);
     const { data: roles } = await admin.from("user_roles").select("user_id, role").in("user_id", ids);
     const rolesByUser = new Map<string, string[]>();
     (roles ?? []).forEach((r) => {
       if (!rolesByUser.has(r.user_id)) rolesByUser.set(r.user_id, []);
       rolesByUser.get(r.user_id)!.push(r.role);
     });
-    return usersPage.users
+    return all
       .filter((u) => u.email)
       .map((u) => ({
         id: u.id,
