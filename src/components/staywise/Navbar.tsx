@@ -40,7 +40,7 @@ export function Navbar() {
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-48">
-                <DropdownMenuItem onClick={() => navigate({ to: "/dashboard" })}>
+                <DropdownMenuItem onClick={() => navigate({ to: "/dashboard" as any })}>
                   <LayoutDashboard className="w-4 h-4 mr-2" /> Dashboard
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
@@ -52,9 +52,9 @@ export function Navbar() {
           ) : (
             <>
               <Button variant="ghost" className="text-navy hidden sm:inline-flex"
-                onClick={() => navigate({ to: "/auth" })}>Login</Button>
+                onClick={() => navigate({ to: "/auth" as any })}>Login</Button>
               <Button className="bg-indigo hover:bg-indigo/90 text-white"
-                onClick={() => navigate({ to: "/auth" })}>Sign Up</Button>
+                onClick={() => navigate({ to: "/auth" as any })}>Sign Up</Button>
             </>
           )}
         </div>

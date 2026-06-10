@@ -2,7 +2,7 @@ import { createFileRoute, Outlet, useNavigate } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { useAuth } from "@/hooks/useAuth";
 
-export const Route = createFileRoute("/_authenticated")({
+export const Route = createFileRoute("/_authenticated" as any)({
   ssr: false,
   component: AuthGate,
 });
@@ -13,7 +13,7 @@ function AuthGate() {
 
   useEffect(() => {
     if (!loading && !user) {
-      navigate({ to: "/auth", search: { redirect: window.location.pathname } as any });
+      navigate({ to: "/auth" as any, search: { redirect: window.location.pathname } as any });
     }
   }, [user, loading, navigate]);
 
