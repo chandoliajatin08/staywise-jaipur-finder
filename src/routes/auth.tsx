@@ -184,7 +184,7 @@ function ModeSwitch({ mode, setMode }: { mode: "email" | "phone"; setMode: (m: "
   );
 }
 
-function EmailForm({ tab, email, setEmail, password, setPassword, loading, onSubmit }: any) {
+function EmailForm({ tab, email, setEmail, password, setPassword, loading: loadingForm, onSubmit }: any) {
   return (
     <form onSubmit={(e) => { e.preventDefault(); onSubmit(); }} className="space-y-3">
       <div>
