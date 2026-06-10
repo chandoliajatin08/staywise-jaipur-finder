@@ -14,6 +14,7 @@ export const submitLead = createServerFn({ method: "POST" })
       listing_id: z.string().uuid(),
       name: z.string().trim().min(2).max(80),
       phone: z.string().trim().regex(/^[6-9]\d{9}$/, "Enter a valid 10-digit Indian mobile"),
+      message: z.string().trim().max(1000).optional(),
     }).parse(data),
   )
   .handler(async ({ data, context }) => {
@@ -34,6 +35,7 @@ export const submitLead = createServerFn({ method: "POST" })
       requester_id: context.userId,
       name: data.name,
       phone: data.phone,
+      message: data.message || null,
       deal_id,
     });
     if (error) throw new Error(error.message);
