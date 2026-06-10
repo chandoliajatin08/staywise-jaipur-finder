@@ -11,6 +11,7 @@ import {
   BhkPricingBlock, AgreementBlock,
 } from "@/components/staywise/DetailParts";
 import { getListing } from "@/lib/listings.functions";
+import { DealTracker } from "@/components/staywise/DealTracker";
 import type { Listing } from "@/lib/types";
 
 export const Route = createFileRoute("/owners-house/$id")({
