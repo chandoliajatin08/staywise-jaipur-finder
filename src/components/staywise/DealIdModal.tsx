@@ -54,7 +54,11 @@ export function DealIdModal({
       <DialogContent className="sm:max-w-md">
         {!dealId ? (
           <>
-            <DialogHeader><DialogTitle>Connecting You Safely</DialogTitle></DialogHeader>
+            <DialogHeader><DialogTitle>Contact via StayWise Admin</DialogTitle></DialogHeader>
+            <div className="rounded-lg bg-indigo/10 text-indigo p-3 text-xs flex items-start gap-2">
+              <ShieldCheck className="w-4 h-4 mt-0.5 shrink-0" />
+              <span>For your safety, your details and message are sent to the StayWise admin, who connects you with the owner or broker. No direct email is sent.</span>
+            </div>
             {!user && (
               <div className="rounded-lg bg-orange/10 text-orange p-3 text-sm">
                 You'll be asked to sign in first. <button onClick={() => navigate({ to: "/auth" })} className="underline font-medium">Sign in now</button>
@@ -69,9 +73,15 @@ export function DealIdModal({
                 <Label htmlFor="dp">Your Phone (10 digits)</Label>
                 <Input id="dp" type="tel" maxLength={10} value={phone} onChange={(e) => setPhone(e.target.value.replace(/\D/g, ""))} className="mt-1.5" />
               </div>
+              <div>
+                <Label htmlFor="dm">Message to owner/broker (optional)</Label>
+                <Textarea id="dm" value={message} onChange={(e) => setMessage(e.target.value.slice(0, 1000))}
+                  rows={3} className="mt-1.5" placeholder="When do you want to move in? Any questions about rent, deposit, food, visit timing…" />
+                <div className="mt-1 text-[11px] text-muted-foreground text-right">{message.length}/1000</div>
+              </div>
               <label className="flex items-start gap-2 text-sm text-muted-foreground">
                 <Checkbox checked={agreed} onCheckedChange={(c) => setAgreed(!!c)} className="mt-0.5" />
-                <span>I agree this contact is recorded by StayWise.</span>
+                <span>I agree this contact and message are recorded and routed through StayWise admin.</span>
               </label>
             </div>
             <DialogFooter>
