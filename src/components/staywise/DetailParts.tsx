@@ -4,7 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { Button } from "@/components/ui/button";
 import { DealIdModal } from "./DealIdModal";
 import {
-  MapPin, Home, Handshake, Video, Heart, Lock, Loader2,
+  MapPin, Home, Handshake, Video, Heart, Lock, Loader2, ShieldCheck,
 } from "lucide-react";
 import { toggleWishlist, isInWishlist } from "@/lib/wishlist.functions";
 import { useAuth } from "@/hooks/useAuth";
