@@ -478,7 +478,7 @@ export const adminListUsers = createServerFn({ method: "GET" })
       if (!rolesByUser.has(r.user_id)) rolesByUser.set(r.user_id, []);
       rolesByUser.get(r.user_id)!.push(r.role);
     });
-    return usersPage.users
+    return all
       .filter((u) => u.email)
       .map((u) => ({
         id: u.id,
