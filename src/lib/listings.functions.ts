@@ -434,10 +434,9 @@ export const adminRevokeRole = createServerFn({ method: "POST" })
       throw new Error("Cannot revoke the primary admin's role.");
     }
     const admin = await adminClient();
-    const { data: usersPage, error: listErr } = await admin.auth.admin.listUsers({ page: 1, perPage: 200 });
-    if (listErr) throw new Error(listErr.message);
-    const match = usersPage.users.find((u) => (u.email ?? "").toLowerCase() === data.email.toLowerCase());
-    if (!match) throw new Error(`No user found with email ${data.email}.`);
+    const match = await findUserByEmail(admin, data.email);
+    if (!match) throw new Error(`No account exists for ${data.email}.`);
+
     const { error } = await admin.from("user_roles")
       .delete().eq("user_id", match.id).eq("role", data.role);
     if (error) throw new Error(error.message);
