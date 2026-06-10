@@ -24,7 +24,7 @@ export function Navbar() {
           <Link to="/search" className="hover:text-indigo transition-colors">Browse</Link>
           <Link to="/list-property" className="hover:text-indigo transition-colors">List Property</Link>
           {isOwnerOrBroker && (
-            <Link to="/dashboard" className="hover:text-indigo transition-colors">Dashboard</Link>
+            <Link to={"/dashboard" as any} className="hover:text-indigo transition-colors">Dashboard</Link>
           )}
         </nav>
 
