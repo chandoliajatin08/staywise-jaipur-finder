@@ -341,6 +341,27 @@ function ListPropertyPage() {
               <div><Label>Rent / month (₹) *</Label><Input type="number" value={form.flatRent} onChange={(e) => set("flatRent", e.target.value)} className="mt-1.5" /></div>
               <div><Label>Security Deposit (₹)</Label><Input type="number" value={form.flatDeposit} onChange={(e) => set("flatDeposit", e.target.value)} className="mt-1.5" /></div>
             </div>
+
+            <div className="mt-5 rounded-xl bg-background ring-1 ring-border p-4">
+              <div className="flex items-center justify-between mb-2">
+                <div>
+                  <div className="text-sm font-semibold text-navy">Pricing by occupancy</div>
+                  <div className="text-xs text-muted-foreground">e.g. 6 people in a 3BHK → ₹X / person / month. Set what you want to charge per group size.</div>
+                </div>
+              </div>
+              <div className="space-y-2">
+                {form.pricingTiers.map((t, i) => (
+                  <div key={i} className="grid grid-cols-2 sm:grid-cols-5 gap-2 items-end">
+                    <div><Label className="text-xs"># People</Label><Input type="number" min={1} value={t.people} onChange={(e) => set("pricingTiers", form.pricingTiers.map((x, j) => j === i ? { ...x, people: e.target.value } : x))} className="mt-1" placeholder="6" /></div>
+                    <div><Label className="text-xs">Rent ₹/mo</Label><Input type="number" value={t.rent} onChange={(e) => set("pricingTiers", form.pricingTiers.map((x, j) => j === i ? { ...x, rent: e.target.value } : x))} className="mt-1" placeholder="30000" /></div>
+                    <div><Label className="text-xs">Deposit</Label><Input type="number" value={t.deposit} onChange={(e) => set("pricingTiers", form.pricingTiers.map((x, j) => j === i ? { ...x, deposit: e.target.value } : x))} className="mt-1" /></div>
+                    <div className="sm:col-span-1"><Label className="text-xs">Notes</Label><Input value={t.notes} onChange={(e) => set("pricingTiers", form.pricingTiers.map((x, j) => j === i ? { ...x, notes: e.target.value } : x))} className="mt-1" placeholder="incl. wifi" /></div>
+                    <Button type="button" variant="outline" size="icon" onClick={() => set("pricingTiers", form.pricingTiers.filter((_, j) => j !== i))} disabled={form.pricingTiers.length === 1}><Trash2 className="w-4 h-4 text-destructive" /></Button>
+                  </div>
+                ))}
+                <Button type="button" variant="outline" size="sm" onClick={() => set("pricingTiers", [...form.pricingTiers, { people: "", rent: "", deposit: "", notes: "" }])}><Plus className="w-4 h-4 mr-1" /> Add occupancy tier</Button>
+              </div>
+            </div>
           </Card>
         )}
 
