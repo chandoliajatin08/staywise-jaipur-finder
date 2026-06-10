@@ -34,14 +34,19 @@ export function DealIdModal({
     if (!/^[6-9]\d{9}$/.test(phone.trim())) { toast.error("Enter a valid 10-digit Indian mobile"); return; }
     setLoading(true);
     try {
+      const finalMessage = isVisit
+        ? `[VISIT REQUEST] ${message.trim() || "I'd like to schedule a property visit before booking."}`
+        : message.trim() || undefined;
       const res = await submit({ data: {
         listing_id: listingId,
         name: name.trim(),
         phone: phone.trim(),
-        message: message.trim() || undefined,
+        message: finalMessage,
       } });
       setDealId(res.deal_id);
-      toast.success("Sent to StayWise admin. They'll connect you with the owner.");
+      toast.success(isVisit
+        ? "Visit request sent to StayWise admin. They'll arrange a verified visit slot."
+        : "Sent to StayWise admin. They'll connect you with the owner.");
     } catch (e: any) {
       toast.error(e?.message ?? "Failed to submit");
     } finally { setLoading(false); }
