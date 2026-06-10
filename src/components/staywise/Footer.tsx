@@ -1,6 +1,10 @@
 import { Shield, MessageCircle } from "lucide-react";
+import { Link } from "@tanstack/react-router";
+import { useAuth } from "@/hooks/useAuth";
 
 export function Footer() {
+  const { isOwnerOrBroker, isAdmin } = useAuth();
+  const canList = isOwnerOrBroker || isAdmin;
   return (
     <footer className="bg-navy text-white">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 py-12 grid gap-8 md:grid-cols-3">
@@ -15,21 +19,23 @@ export function Footer() {
         </div>
 
         <nav className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-white/80 md:justify-center">
-          <a href="#" className="hover:text-white">About</a>
-          <a href="#" className="hover:text-white">List Property</a>
-          <a href="#" className="hover:text-white">Contact</a>
-          <a href="#" className="hover:text-white">Privacy</a>
+          <Link to="/" className="hover:text-white">Home</Link>
+          <Link to="/search" className="hover:text-white">Browse</Link>
+          {canList && (
+            <Link to={"/list-property" as any} className="hover:text-white">List Property</Link>
+          )}
+          {isAdmin && (
+            <Link to={"/admin" as any} className="hover:text-white">Admin</Link>
+          )}
         </nav>
 
         <div className="md:text-right">
           <a
-            href="https://wa.me/910000000000"
-            target="_blank"
-            rel="noreferrer"
+            href="mailto:chandoliajatin08@gmail.com"
             className="inline-flex items-center gap-2 rounded-full bg-mint px-4 py-2 text-sm font-medium text-white hover:brightness-110"
           >
             <MessageCircle className="w-4 h-4" />
-            WhatsApp Support
+            Contact Support
           </a>
         </div>
       </div>
