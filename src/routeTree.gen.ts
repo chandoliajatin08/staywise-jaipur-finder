@@ -9,6 +9,7 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as TermsRouteImport } from './routes/terms'
 import { Route as SearchRouteImport } from './routes/search'
 import { Route as SafetyRouteImport } from './routes/safety'
 import { Route as ListPropertyRouteImport } from './routes/list-property'
@@ -24,6 +25,11 @@ import { Route as AuthenticatedMyDealsRouteImport } from './routes/_authenticate
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 
+const TermsRoute = TermsRouteImport.update({
+  id: '/terms',
+  path: '/terms',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SearchRoute = SearchRouteImport.update({
   id: '/search',
   path: '/search',
@@ -101,6 +107,7 @@ export interface FileRoutesByFullPath {
   '/list-property': typeof ListPropertyRoute
   '/safety': typeof SafetyRoute
   '/search': typeof SearchRoute
+  '/terms': typeof TermsRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/my-deals': typeof AuthenticatedMyDealsRoute
@@ -116,6 +123,7 @@ export interface FileRoutesByTo {
   '/list-property': typeof ListPropertyRoute
   '/safety': typeof SafetyRoute
   '/search': typeof SearchRoute
+  '/terms': typeof TermsRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/my-deals': typeof AuthenticatedMyDealsRoute
@@ -133,6 +141,7 @@ export interface FileRoutesById {
   '/list-property': typeof ListPropertyRoute
   '/safety': typeof SafetyRoute
   '/search': typeof SearchRoute
+  '/terms': typeof TermsRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/my-deals': typeof AuthenticatedMyDealsRoute
@@ -150,6 +159,7 @@ export interface FileRouteTypes {
     | '/list-property'
     | '/safety'
     | '/search'
+    | '/terms'
     | '/admin'
     | '/dashboard'
     | '/my-deals'
@@ -165,6 +175,7 @@ export interface FileRouteTypes {
     | '/list-property'
     | '/safety'
     | '/search'
+    | '/terms'
     | '/admin'
     | '/dashboard'
     | '/my-deals'
@@ -181,6 +192,7 @@ export interface FileRouteTypes {
     | '/list-property'
     | '/safety'
     | '/search'
+    | '/terms'
     | '/_authenticated/admin'
     | '/_authenticated/dashboard'
     | '/_authenticated/my-deals'
@@ -198,6 +210,7 @@ export interface RootRouteChildren {
   ListPropertyRoute: typeof ListPropertyRoute
   SafetyRoute: typeof SafetyRoute
   SearchRoute: typeof SearchRoute
+  TermsRoute: typeof TermsRoute
   FlatIdRoute: typeof FlatIdRoute
   OwnersHouseIdRoute: typeof OwnersHouseIdRoute
   PgIdRoute: typeof PgIdRoute
@@ -205,6 +218,13 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/terms': {
+      id: '/terms'
+      path: '/terms'
+      fullPath: '/terms'
+      preLoaderRoute: typeof TermsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/search': {
       id: '/search'
       path: '/search'
@@ -331,6 +351,7 @@ const rootRouteChildren: RootRouteChildren = {
   ListPropertyRoute: ListPropertyRoute,
   SafetyRoute: SafetyRoute,
   SearchRoute: SearchRoute,
+  TermsRoute: TermsRoute,
   FlatIdRoute: FlatIdRoute,
   OwnersHouseIdRoute: OwnersHouseIdRoute,
   PgIdRoute: PgIdRoute,
