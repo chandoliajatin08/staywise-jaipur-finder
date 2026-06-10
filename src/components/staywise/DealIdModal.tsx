@@ -88,28 +88,31 @@ export function DealIdModal({
               <Button onClick={onSubmit} disabled={!name.trim() || !phone.trim() || !agreed || loading}
                 className="bg-orange hover:bg-orange/90 text-white w-full sm:w-auto">
                 {loading && <Loader2 className="w-4 h-4 mr-1.5 animate-spin" />}
-                Generate My Deal ID
+                Send to Admin & Get Deal ID
               </Button>
             </DialogFooter>
           </>
         ) : (
           <>
             <DialogHeader>
-              <DialogTitle className="flex items-center gap-2"><Lock className="w-4 h-4 text-mint" /> Deal ID Generated</DialogTitle>
+              <DialogTitle className="flex items-center gap-2"><Lock className="w-4 h-4 text-mint" /> Request sent to Admin</DialogTitle>
             </DialogHeader>
             <div className="mt-2 space-y-4">
               <div className="rounded-xl bg-navy text-white p-5 text-center">
                 <div className="text-xs uppercase tracking-wider text-white/60">Your Deal ID</div>
                 <div className="mt-1 text-2xl font-bold tracking-wider">{dealId}</div>
               </div>
-              <p className="text-sm text-muted-foreground">Save this ID. Owner or broker will contact you within 2-3 hours.</p>
-              <div className="rounded-lg bg-orange/10 text-orange p-3 text-xs font-medium">₹2,000 commission applies to this lead.</div>
+              <div className="rounded-lg bg-mint/10 text-mint p-3 text-sm flex items-start gap-2">
+                <ShieldCheck className="w-4 h-4 mt-0.5 shrink-0" />
+                <span>Your request{message.trim() ? " and message" : ""} has been routed to the StayWise admin. The owner or broker will contact you within 2–3 hours. Quote this Deal ID in any conversation.</span>
+              </div>
+              <div className="rounded-lg bg-orange/10 text-orange p-3 text-xs font-medium">₹2,000 commission applies only if you finalise this stay through StayWise.</div>
             </div>
             <DialogFooter className="gap-2">
               <Button variant="outline" onClick={copy}>
                 {copied ? <><Check className="w-4 h-4 mr-1.5" /> Copied</> : <><Copy className="w-4 h-4 mr-1.5" /> Copy Deal ID</>}
               </Button>
-              <Button onClick={() => handleClose(false)} className="bg-navy hover:bg-navy/90 text-white">Close</Button>
+              <Button onClick={() => handleClose(false)} className="bg-navy hover:bg-navy/90 text-white">Done</Button>
             </DialogFooter>
           </>
         )}
