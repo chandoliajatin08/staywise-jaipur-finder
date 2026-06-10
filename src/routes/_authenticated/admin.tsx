@@ -105,7 +105,7 @@ function ListingsTable({ status }: { status: Status }) {
         <div key={l.id} className="rounded-2xl bg-white ring-1 ring-border p-4 sm:p-5 flex gap-4">
           <div className="w-32 h-24 sm:w-40 sm:h-28 rounded-lg overflow-hidden bg-background flex-shrink-0">
             {l.cover_url ? (
-              <img src={l.cover_url} alt={l.name} className="w-full h-full object-cover" />
+              <img src={l.cover_url} alt={l.name ?? ""} className="w-full h-full object-cover" />
             ) : (
               <div className="w-full h-full flex items-center justify-center text-xs text-muted-foreground">No photo</div>
             )}
@@ -128,9 +128,9 @@ function ListingsTable({ status }: { status: Status }) {
               {l.starting_price && <> • from ₹{l.starting_price.toLocaleString("en-IN")}</>}
             </p>
             <div className="mt-3 flex flex-wrap gap-2">
-              <Link to={KIND_PATHS[l.kind as keyof typeof KIND_PATHS] as any} params={{ id: l.id }}>
+              <a href={`${KIND_PATHS[l.kind as keyof typeof KIND_PATHS]}/${l.id}`} target="_blank" rel="noreferrer">
                 <Button size="sm" variant="outline"><Eye className="w-3.5 h-3.5 mr-1.5" />Preview</Button>
-              </Link>
+              </a>
               {l.status !== "verified" && (
                 <Button size="sm" className="bg-mint hover:bg-mint/90 text-white"
                   onClick={() => updateMut.mutate({ id: l.id, status: "verified" })}>
