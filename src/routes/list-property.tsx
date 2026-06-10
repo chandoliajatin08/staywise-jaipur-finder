@@ -29,8 +29,6 @@ export const Route = createFileRoute("/list-property")({
   component: ListPropertyGate,
 });
 
-const ADMIN_EMAIL = "chandoliajatin08@gmail.com";
-
 function ListPropertyGate() {
   const { user, isAdmin, isOwnerOrBroker, loading } = useAuth();
   const navigate = useNavigate();
@@ -46,42 +44,10 @@ function ListPropertyGate() {
     if (typeof window !== "undefined") navigate({ to: "/auth" as any });
     return null;
   }
-  if (isAdmin) return <ListPropertyPage />;
-  if (isOwnerOrBroker) return <ContactAdminScreen />;
-  // Plain users shouldn't reach here from nav, but if they do, send them home.
+  // Owners, brokers, and admins all submit through the same form.
+  if (isAdmin || isOwnerOrBroker) return <ListPropertyPage />;
   if (typeof window !== "undefined") navigate({ to: "/" });
   return null;
-}
-
-function ContactAdminScreen() {
-  const mailLink = `mailto:${ADMIN_EMAIL}?subject=${encodeURIComponent("List my property on StayWise")}&body=${encodeURIComponent("Hi,\n\nI want to list my property on StayWise. Here are the details:\n\nProperty type:\nLocality:\nContact number:\n\nThanks.")}`;
-  return (
-    <div className="min-h-screen flex flex-col bg-background">
-      <Navbar />
-      <main className="flex-1 flex items-center justify-center px-4 py-12">
-        <div className="max-w-lg w-full rounded-2xl bg-white ring-1 ring-border p-8 text-center shadow-sm">
-          <div className="w-14 h-14 rounded-2xl bg-indigo/10 flex items-center justify-center mx-auto">
-            <Home className="w-7 h-7 text-indigo" />
-          </div>
-          <h1 className="mt-5 text-2xl font-bold text-navy">Ready to list your property?</h1>
-          <p className="mt-3 text-sm text-muted-foreground">
-            Every StayWise listing is verified by our team before going live. Share your property details with us directly —
-            we'll review and publish it for you.
-          </p>
-          <div className="mt-6">
-            <a href={mailLink}>
-              <Button className="w-full bg-indigo hover:bg-indigo/90 text-white h-11">Email admin to list your property</Button>
-            </a>
-          </div>
-          <p className="mt-5 text-xs text-muted-foreground">
-            Or write directly to <a className="text-indigo font-medium" href={`mailto:${ADMIN_EMAIL}`}>{ADMIN_EMAIL}</a>
-          </p>
-        </div>
-      </main>
-      <Footer />
-      <WhatsAppFab />
-    </div>
-  );
 }
 
 
