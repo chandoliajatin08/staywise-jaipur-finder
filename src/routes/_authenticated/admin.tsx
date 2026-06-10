@@ -34,6 +34,7 @@ export const Route = createFileRoute("/_authenticated/admin")({
 type Status = "pending" | "verified" | "rejected" | "all";
 
 function AdminPage() {
+  const [tab, setTab] = useState<"listings" | "users">("listings");
   const [status, setStatus] = useState<Status>("pending");
   return (
     <div className="min-h-screen flex flex-col bg-background">
@@ -45,25 +46,132 @@ function AdminPage() {
               <ShieldCheck className="w-6 h-6 text-indigo" />
             </div>
             <div>
-              <h1 className="text-2xl font-bold text-navy">Admin Verification</h1>
-              <p className="text-sm text-muted-foreground">Approve listings before they appear in public search.</p>
+              <h1 className="text-2xl font-bold text-navy">Admin Console</h1>
+              <p className="text-sm text-muted-foreground">Verify listings and manage owner/broker access.</p>
             </div>
           </div>
 
-          <Tabs value={status} onValueChange={(v) => setStatus(v as Status)} className="mt-6">
+          <Tabs value={tab} onValueChange={(v) => setTab(v as any)} className="mt-6">
             <TabsList>
-              <TabsTrigger value="pending"><Clock className="w-4 h-4 mr-1.5" />Pending</TabsTrigger>
-              <TabsTrigger value="verified"><CheckCircle2 className="w-4 h-4 mr-1.5" />Verified</TabsTrigger>
-              <TabsTrigger value="rejected"><XCircle className="w-4 h-4 mr-1.5" />Rejected</TabsTrigger>
-              <TabsTrigger value="all">All</TabsTrigger>
+              <TabsTrigger value="listings"><ShieldCheck className="w-4 h-4 mr-1.5" />Listings</TabsTrigger>
+              <TabsTrigger value="users"><Users className="w-4 h-4 mr-1.5" />Users & Roles</TabsTrigger>
             </TabsList>
-            <TabsContent value={status} className="mt-6">
-              <ListingsTable status={status} />
+
+            <TabsContent value="listings" className="mt-6">
+              <Tabs value={status} onValueChange={(v) => setStatus(v as Status)}>
+                <TabsList>
+                  <TabsTrigger value="pending"><Clock className="w-4 h-4 mr-1.5" />Pending</TabsTrigger>
+                  <TabsTrigger value="verified"><CheckCircle2 className="w-4 h-4 mr-1.5" />Verified</TabsTrigger>
+                  <TabsTrigger value="rejected"><XCircle className="w-4 h-4 mr-1.5" />Rejected</TabsTrigger>
+                  <TabsTrigger value="all">All</TabsTrigger>
+                </TabsList>
+                <TabsContent value={status} className="mt-6">
+                  <ListingsTable status={status} />
+                </TabsContent>
+              </Tabs>
+            </TabsContent>
+
+            <TabsContent value="users" className="mt-6">
+              <UsersPanel />
             </TabsContent>
           </Tabs>
         </div>
       </main>
       <Footer />
+    </div>
+  );
+}
+
+function UsersPanel() {
+  const qc = useQueryClient();
+  const listUsers = useServerFn(adminListUsers);
+  const grant = useServerFn(adminGrantRole);
+  const revoke = useServerFn(adminRevokeRole);
+
+  const { data, isLoading } = useQuery({ queryKey: ["admin-users"], queryFn: () => listUsers() });
+
+  const [email, setEmail] = useState("");
+  const [role, setRole] = useState<"owner" | "broker" | "admin">("owner");
+
+  const grantMut = useMutation({
+    mutationFn: (vars: { email: string; role: "owner" | "broker" | "admin" }) => grant({ data: vars }),
+    onSuccess: () => { toast.success("Role granted"); setEmail(""); qc.invalidateQueries({ queryKey: ["admin-users"] }); },
+    onError: (e: any) => toast.error(e.message ?? "Failed"),
+  });
+  const revokeMut = useMutation({
+    mutationFn: (vars: { email: string; role: "owner" | "broker" | "admin" }) => revoke({ data: vars }),
+    onSuccess: () => { toast.success("Role revoked"); qc.invalidateQueries({ queryKey: ["admin-users"] }); },
+    onError: (e: any) => toast.error(e.message ?? "Failed"),
+  });
+
+  return (
+    <div className="space-y-6">
+      <div className="rounded-2xl bg-white ring-1 ring-border p-5">
+        <h3 className="font-semibold text-navy flex items-center gap-2"><UserPlus className="w-4 h-4 text-indigo" />Grant role</h3>
+        <p className="text-xs text-muted-foreground mt-1">User must sign in once before you can grant them a role.</p>
+        <div className="mt-4 grid gap-3 sm:grid-cols-[1fr_180px_auto]">
+          <div>
+            <Label htmlFor="grant-email" className="text-xs">Email</Label>
+            <Input id="grant-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="user@example.com" className="mt-1" />
+          </div>
+          <div>
+            <Label className="text-xs">Role</Label>
+            <Select value={role} onValueChange={(v) => setRole(v as any)}>
+              <SelectTrigger className="mt-1"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="owner">Owner</SelectItem>
+                <SelectItem value="broker">Broker</SelectItem>
+                <SelectItem value="admin">Admin</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <Button
+            className="self-end bg-indigo hover:bg-indigo/90 text-white"
+            disabled={!email.trim() || grantMut.isPending}
+            onClick={() => grantMut.mutate({ email: email.trim(), role })}
+          >
+            {grantMut.isPending && <Loader2 className="w-4 h-4 mr-1.5 animate-spin" />}Grant
+          </Button>
+        </div>
+      </div>
+
+      <div className="rounded-2xl bg-white ring-1 ring-border overflow-hidden">
+        <div className="p-4 border-b border-border font-semibold text-navy">All users ({data?.length ?? 0})</div>
+        {isLoading ? (
+          <div className="flex justify-center py-10"><Loader2 className="w-5 h-5 animate-spin text-indigo" /></div>
+        ) : (
+          <table className="w-full text-sm">
+            <thead className="bg-background text-xs uppercase text-muted-foreground">
+              <tr><th className="text-left p-3">Email</th><th className="text-left p-3">Roles</th><th className="text-left p-3">Joined</th><th className="text-right p-3">Actions</th></tr>
+            </thead>
+            <tbody>
+              {(data ?? []).map((u) => (
+                <tr key={u.id} className="border-t border-border">
+                  <td className="p-3 text-navy">{u.email}</td>
+                  <td className="p-3">
+                    {u.roles.length === 0
+                      ? <span className="text-xs text-muted-foreground">user</span>
+                      : u.roles.map((r) => (
+                          <Badge key={r} variant="outline" className="mr-1 text-xs">{r}</Badge>
+                        ))}
+                  </td>
+                  <td className="p-3 text-xs text-muted-foreground">{new Date(u.created_at).toLocaleDateString("en-IN")}</td>
+                  <td className="p-3 text-right space-x-1">
+                    {(["owner", "broker", "admin"] as const).map((r) =>
+                      u.roles.includes(r) ? (
+                        <Button key={r} size="sm" variant="ghost" className="text-destructive h-7 px-2 text-xs"
+                          onClick={() => { if (confirm(`Revoke ${r} from ${u.email}?`)) revokeMut.mutate({ email: u.email, role: r }); }}>
+                          <UserMinus className="w-3 h-3 mr-1" />{r}
+                        </Button>
+                      ) : null,
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </div>
     </div>
   );
 }
