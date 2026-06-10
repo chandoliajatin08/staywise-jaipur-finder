@@ -66,6 +66,7 @@ function View({ listing }: { listing: Listing }) {
           <div className="space-y-6 min-w-0">
             <PhotosBlock listing={listing} />
             <OverviewBlock listing={listing} kindLabel="Flat" kindToneClass="bg-orange/10 text-orange" />
+            <DealTracker listingId={listing.id} />
 
             {f && (
               <Section title="Flat Details">
