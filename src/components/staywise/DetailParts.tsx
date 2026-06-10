@@ -145,15 +145,12 @@ export function OccupancyPricingTable({ tiers }: { tiers: NonNullable<Listing["f
 
 export function AgreementBlock({ rules }: { rules: Listing["rules"] }) {
   if (!rules) return null;
-  const hasAny = rules.agreementDuration || rules.noticePeriod || rules.lockIn || (rules.custom && rules.custom.length > 0);
+  const hasAny = rules.agreementDuration || rules.noticePeriod || (rules.custom && rules.custom.length > 0);
   if (!hasAny) return null;
   return (
     <dl className="grid sm:grid-cols-3 gap-4 text-sm">
       {rules.agreementDuration && (
         <div><dt className="text-xs uppercase tracking-wider text-muted-foreground">Agreement</dt><dd className="mt-0.5 font-medium text-navy">{rules.agreementDuration}</dd></div>
-      )}
-      {rules.lockIn && (
-        <div><dt className="text-xs uppercase tracking-wider text-muted-foreground">Lock-in</dt><dd className="mt-0.5 font-medium text-navy">{rules.lockIn}</dd></div>
       )}
       {rules.noticePeriod && (
         <div><dt className="text-xs uppercase tracking-wider text-muted-foreground">Notice period</dt><dd className="mt-0.5 font-medium text-navy">{rules.noticePeriod}</dd></div>
