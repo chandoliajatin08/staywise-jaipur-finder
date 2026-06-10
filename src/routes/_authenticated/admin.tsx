@@ -155,7 +155,7 @@ function UsersPanel() {
                           <Badge key={r} variant="outline" className="mr-1 text-xs">{r}</Badge>
                         ))}
                   </td>
-                  <td className="p-3 text-xs text-muted-foreground">{new Date(u.created_at).toLocaleDateString("en-IN")}</td>
+                  <td className="p-3 text-xs text-muted-foreground">{u.created_at ? new Date(u.created_at).toLocaleDateString("en-IN") : "—"}</td>
                   <td className="p-3 text-right space-x-1">
                     {(["owner", "broker", "admin"] as const).map((r) =>
                       u.roles.includes(r) ? (
