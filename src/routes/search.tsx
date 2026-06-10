@@ -96,8 +96,16 @@ function SearchPage() {
   });
   const { data: localities } = useQuery({ queryKey: ["localities"], queryFn: () => fetchLocalities() });
 
-  const results = data?.results ?? [];
-  const total = data?.total ?? 0;
+  const allResults = data?.results ?? [];
+  const qNorm = q.trim().toLowerCase();
+  const results = qNorm
+    ? allResults.filter((r: any) =>
+        (r.locality ?? "").toLowerCase().includes(qNorm) ||
+        (r.name ?? "").toLowerCase().includes(qNorm) ||
+        (r.address ?? "").toLowerCase().includes(qNorm),
+      )
+    : allResults;
+  const total = qNorm ? results.length : (data?.total ?? 0);
   const activeCount = useMemo(() => {
     let n = 0;
     if (filters.kind) n++;
