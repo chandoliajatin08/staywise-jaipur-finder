@@ -464,9 +464,14 @@ export const adminListUsers = createServerFn({ method: "GET" })
   .handler(async ({ context }) => {
     await assertAdmin(context.supabase, context.userId);
     const admin = await adminClient();
-    const { data: usersPage, error: listErr } = await admin.auth.admin.listUsers({ page: 1, perPage: 200 });
-    if (listErr) throw new Error(listErr.message);
-    const ids = usersPage.users.map((u) => u.id);
+    const all: Array<{ id: string; email: string | undefined; created_at: string | undefined }> = [];
+    for (let page = 1; page <= 50; page++) {
+      const { data, error } = await admin.auth.admin.listUsers({ page, perPage: 200 });
+      if (error) throw new Error(error.message);
+      all.push(...data.users.map((u) => ({ id: u.id, email: u.email, created_at: u.created_at })));
+      if (data.users.length < 200) break;
+    }
+    const ids = all.map((u) => u.id);
     const { data: roles } = await admin.from("user_roles").select("user_id, role").in("user_id", ids);
     const rolesByUser = new Map<string, string[]>();
     (roles ?? []).forEach((r) => {
