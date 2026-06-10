@@ -269,8 +269,8 @@ function ForOwnersBrokers() {
           </div>
 
           <div className="mt-8 flex flex-wrap gap-3">
-            <Button className="bg-orange hover:bg-orange/90 text-white">List as Owner</Button>
-            <Button variant="outline" className="border-navy text-navy hover:bg-navy hover:text-white">List as Broker</Button>
+            <Link to="/list-property"><Button className="bg-orange hover:bg-orange/90 text-white">List as Owner</Button></Link>
+            <Link to="/list-property"><Button variant="outline" className="border-navy text-navy hover:bg-navy hover:text-white">List as Broker</Button></Link>
           </div>
         </div>
 

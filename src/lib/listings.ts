@@ -1,5 +1,5 @@
 // Central listings store. No dummy data — real uploads only.
-// When upload flow is added, listings get pushed here (or fetched from backend).
+// Persisted to localStorage so user-uploaded listings survive refresh.
 
 export type PropertyKind = "pg" | "owners-house" | "flat" | "room";
 export type ListedByKind = "owner" | "broker";
@@ -9,8 +9,10 @@ export interface ListedBy {
   name?: string;
   agency?: string;
   rera?: string;
+  phone?: string;
+  email?: string;
   ownerLivesHere?: boolean;
-  memberSince?: string; // ISO date
+  memberSince?: string;
 }
 
 export interface RoomTypeRow {
@@ -18,6 +20,7 @@ export interface RoomTypeRow {
   occupancy?: string;
   rentPerMonth?: number;
   deposit?: number;
+  countOfRooms?: number;
   seatsAvailable?: number;
 }
 
@@ -28,29 +31,55 @@ export interface OwnerSpaceRow {
   available?: boolean;
 }
 
+export interface FlatDetails {
+  bhk?: string;
+  floorNumber?: number;
+  totalFloors?: number;
+  lift?: boolean;
+  facing?: string;
+  balcony?: boolean;
+  carpetArea?: number;
+  furnishing?: string;
+  rentPerMonth?: number;
+  deposit?: number;
+  available?: boolean;
+}
+
+export interface UploadedPhoto {
+  url: string;
+  category?: string;
+}
+
 export interface Listing {
   id: string;
   kind: PropertyKind;
   name?: string;
   address?: string;
   locality?: string;
+  pincode?: string;
+  audience?: "boys" | "girls" | "any";
   mapsUrl?: string;
   photos?: string[];
+  photoMeta?: UploadedPhoto[];
   photosUploadedAt?: string;
   videoUrl?: string;
+  status?: "pending" | "verified";
+  createdAt?: string;
 
   listedBy?: ListedBy;
 
   // PG
   roomTypes?: RoomTypeRow[];
-  included?: string[]; // wifi water electricity meals cleaning bedding
+  included?: string[];
   extraCharges?: string[];
 
   // Owner's House
-  availableSpaces?: string[]; // private-room, furnished-room, kitchen-access, portion, attached-bath, shared-bath
+  availableSpaces?: string[];
   ownerSpaces?: OwnerSpaceRow[];
 
-  // Common rules
+  // Flat
+  flat?: FlatDetails;
+
   rules?: {
     gateClosing?: string;
     noticePeriod?: string;
@@ -61,6 +90,10 @@ export interface Listing {
     smokingAllowed?: boolean;
     alcoholAllowed?: boolean;
     petsAllowed?: boolean;
+    guestsOvernight?: boolean;
+    societyRules?: string;
+    parkingType?: string;
+    powerBackupHours?: string;
     familyNote?: string;
     kitchenSharing?: string;
     custom?: string[];
@@ -73,20 +106,59 @@ export interface Listing {
     depositRefundTimeline?: string;
   };
 
-  amenities?: string[]; // wifi ac geyser laundry parking cctv power ro study attachedBath bedding meals kitchen tv
+  amenities?: string[];
+  amenityDetails?: {
+    wifiSpeed?: string;
+    parkingType?: string;
+    laundry?: string;
+  };
 
   food?: {
     mealsProvided?: boolean;
     mealType?: "veg" | "non-veg" | "both";
-    meals?: string[]; // breakfast, lunch, dinner
-    weeklyMenu?: { day: string; items: string }[];
+    meals?: string[];
+    weeklyMenu?: { day: string; breakfast?: string; lunch?: string; dinner?: string }[];
     foodPhotos?: string[];
     notes?: string;
   };
 }
 
-const listings: Listing[] = [];
+const STORAGE_KEY = "staywise.listings.v1";
+
+function load(): Listing[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    return raw ? (JSON.parse(raw) as Listing[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+function save(list: Listing[]) {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+  } catch {}
+}
+
+export function getListings(): Listing[] {
+  return load();
+}
 
 export function getListing(id: string): Listing | undefined {
-  return listings.find((l) => l.id === id);
+  return load().find((l) => l.id === id);
+}
+
+export function saveListing(listing: Listing): Listing {
+  const list = load();
+  const idx = list.findIndex((l) => l.id === listing.id);
+  if (idx >= 0) list[idx] = listing;
+  else list.push(listing);
+  save(list);
+  return listing;
+}
+
+export function generateListingId(): string {
+  return `L-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`.toUpperCase();
 }
