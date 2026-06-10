@@ -2,7 +2,7 @@ import { createFileRoute, redirect } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { CheckCircle2, XCircle, Trash2, Loader2, ShieldCheck, Clock, Eye, UserPlus, UserMinus, Users } from "lucide-react";
+import { CheckCircle2, XCircle, Trash2, Loader2, ShieldCheck, Clock, Eye, UserPlus, UserMinus, Users, Handshake, Phone, MessageSquare } from "lucide-react";
 import { Navbar } from "@/components/staywise/Navbar";
 import { Footer } from "@/components/staywise/Footer";
 import { Button } from "@/components/ui/button";
@@ -16,6 +16,7 @@ import { supabase } from "@/integrations/supabase/client";
 import {
   adminListListings, adminSetListingStatus, adminDeleteListing,
   adminGrantRole, adminRevokeRole, adminListUsers,
+  adminListLeads, adminUpdateLead,
 } from "@/lib/listings.functions";
 import { KIND_LABELS, KIND_PATHS } from "@/lib/types";
 
