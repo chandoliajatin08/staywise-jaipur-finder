@@ -143,7 +143,7 @@ function AuthPage() {
             </svg>
             Continue with Google
           </Button>
-          </Button>
+
 
           <div className="mt-4 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
             <p className="font-medium mb-1">Seeing "Request access is blocked"?</p>
