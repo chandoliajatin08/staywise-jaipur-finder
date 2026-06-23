@@ -157,7 +157,26 @@ function AuthPage() {
             <TabsContent value="signin" className="mt-6 space-y-4">
               <ModeSwitch mode={mode} setMode={setMode} />
               {mode === "email" ? (
-                <EmailForm tab="signin" {...{ email, setEmail, password, setPassword, loading: loadingForm, onSubmit: handleEmail }} />
+                <>
+                  <EmailForm tab="signin" {...{ email, setEmail, password, setPassword, loading: loadingForm, onSubmit: handleEmail }} />
+                  {!forgotOpen ? (
+                    <button type="button" onClick={() => { setForgotEmail(email); setForgotOpen(true); }}
+                      className="text-xs text-indigo hover:underline">
+                      Forgot password?
+                    </button>
+                  ) : (
+                    <div className="rounded-lg bg-background p-3 space-y-2">
+                      <Label className="text-xs">Send reset link to</Label>
+                      <Input type="email" value={forgotEmail} onChange={(e) => setForgotEmail(e.target.value)} placeholder="you@example.com" />
+                      <div className="flex gap-2">
+                        <Button size="sm" onClick={sendReset} disabled={loadingForm} className="bg-indigo hover:bg-indigo/90 text-white">
+                          Send reset email
+                        </Button>
+                        <Button size="sm" variant="ghost" onClick={() => setForgotOpen(false)}>Cancel</Button>
+                      </div>
+                    </div>
+                  )}
+                </>
               ) : (
                 <PhoneForm {...{ phone, setPhone, otp, setOtp, otpSent, loading: loadingForm, sendOtp, verifyOtp }} />
               )}
