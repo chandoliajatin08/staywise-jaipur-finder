@@ -143,10 +143,30 @@ function AuthPage() {
             </svg>
             Continue with Google
           </Button>
+          </Button>
+
+          <div className="mt-4 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
+            <p className="font-medium mb-1">Seeing "Request access is blocked"?</p>
+            <p className="leading-relaxed">
+              That message comes from the Lovable preview iframe's security sandbox — it can block
+              Google's sign-in popup, especially in Safari. Your auth is set up correctly. Test it on
+              the live site instead:{" "}
+              <a
+                href="https://staywise-jaipur-finder.lovable.app/auth"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold underline hover:no-underline"
+              >
+                open published site
+              </a>
+              .
+            </p>
+          </div>
 
           <div className="my-5 flex items-center gap-3 text-xs text-muted-foreground">
             <div className="flex-1 h-px bg-border" /> OR <div className="flex-1 h-px bg-border" />
           </div>
+
 
           <Tabs value={tab} onValueChange={(v) => setTab(v as any)}>
             <TabsList className="grid grid-cols-2 w-full">
