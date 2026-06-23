@@ -34,23 +34,6 @@ function AuthPage() {
   const [otp, setOtp] = useState("");
   const [otpSent, setOtpSent] = useState(false);
   const [loadingForm, setLoadingForm] = useState(false);
-  const [forgotOpen, setForgotOpen] = useState(false);
-  const [forgotEmail, setForgotEmail] = useState("");
-
-  const sendReset = async () => {
-    if (!forgotEmail) return toast.error("Enter your email first.");
-    setLoadingForm(true);
-    try {
-      const { error } = await supabase.auth.resetPasswordForEmail(forgotEmail, {
-        redirectTo: `${window.location.origin}/reset-password`,
-      });
-      if (error) throw error;
-      toast.success("Password reset email sent. Check your inbox.");
-      setForgotOpen(false);
-    } catch (e: any) {
-      toast.error(e.message ?? "Could not send reset email.");
-    } finally { setLoadingForm(false); }
-  };
 
   useEffect(() => {
     if (!user || loading) return;
@@ -144,13 +127,9 @@ function AuthPage() {
             Continue with Google
           </Button>
 
-
-
-
           <div className="my-5 flex items-center gap-3 text-xs text-muted-foreground">
             <div className="flex-1 h-px bg-border" /> OR <div className="flex-1 h-px bg-border" />
           </div>
-
 
           <Tabs value={tab} onValueChange={(v) => setTab(v as any)}>
             <TabsList className="grid grid-cols-2 w-full">
@@ -161,26 +140,7 @@ function AuthPage() {
             <TabsContent value="signin" className="mt-6 space-y-4">
               <ModeSwitch mode={mode} setMode={setMode} />
               {mode === "email" ? (
-                <>
-                  <EmailForm tab="signin" {...{ email, setEmail, password, setPassword, loading: loadingForm, onSubmit: handleEmail }} />
-                  {!forgotOpen ? (
-                    <button type="button" onClick={() => { setForgotEmail(email); setForgotOpen(true); }}
-                      className="text-xs text-indigo hover:underline">
-                      Forgot password?
-                    </button>
-                  ) : (
-                    <div className="rounded-lg bg-background p-3 space-y-2">
-                      <Label className="text-xs">Send reset link to</Label>
-                      <Input type="email" value={forgotEmail} onChange={(e) => setForgotEmail(e.target.value)} placeholder="you@example.com" />
-                      <div className="flex gap-2">
-                        <Button size="sm" onClick={sendReset} disabled={loadingForm} className="bg-indigo hover:bg-indigo/90 text-white">
-                          Send reset email
-                        </Button>
-                        <Button size="sm" variant="ghost" onClick={() => setForgotOpen(false)}>Cancel</Button>
-                      </div>
-                    </div>
-                  )}
-                </>
+                <EmailForm tab="signin" {...{ email, setEmail, password, setPassword, loading: loadingForm, onSubmit: handleEmail }} />
               ) : (
                 <PhoneForm {...{ phone, setPhone, otp, setOtp, otpSent, loading: loadingForm, sendOtp, verifyOtp }} />
               )}
