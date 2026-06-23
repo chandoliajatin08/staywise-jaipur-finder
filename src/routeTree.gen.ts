@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as SearchRouteImport } from './routes/search'
 import { Route as SafetyRouteImport } from './routes/safety'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ListPropertyRouteImport } from './routes/list-property'
 import { Route as ContactRouteImport } from './routes/contact'
@@ -40,6 +41,11 @@ const SearchRoute = SearchRouteImport.update({
 const SafetyRoute = SafetyRouteImport.update({
   id: '/safety',
   path: '/safety',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PrivacyRoute = PrivacyRouteImport.update({
@@ -119,6 +125,7 @@ export interface FileRoutesByFullPath {
   '/contact': typeof ContactRoute
   '/list-property': typeof ListPropertyRoute
   '/privacy': typeof PrivacyRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/safety': typeof SafetyRoute
   '/search': typeof SearchRoute
   '/terms': typeof TermsRoute
@@ -137,6 +144,7 @@ export interface FileRoutesByTo {
   '/contact': typeof ContactRoute
   '/list-property': typeof ListPropertyRoute
   '/privacy': typeof PrivacyRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/safety': typeof SafetyRoute
   '/search': typeof SearchRoute
   '/terms': typeof TermsRoute
@@ -157,6 +165,7 @@ export interface FileRoutesById {
   '/contact': typeof ContactRoute
   '/list-property': typeof ListPropertyRoute
   '/privacy': typeof PrivacyRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/safety': typeof SafetyRoute
   '/search': typeof SearchRoute
   '/terms': typeof TermsRoute
@@ -177,6 +186,7 @@ export interface FileRouteTypes {
     | '/contact'
     | '/list-property'
     | '/privacy'
+    | '/reset-password'
     | '/safety'
     | '/search'
     | '/terms'
@@ -195,6 +205,7 @@ export interface FileRouteTypes {
     | '/contact'
     | '/list-property'
     | '/privacy'
+    | '/reset-password'
     | '/safety'
     | '/search'
     | '/terms'
@@ -214,6 +225,7 @@ export interface FileRouteTypes {
     | '/contact'
     | '/list-property'
     | '/privacy'
+    | '/reset-password'
     | '/safety'
     | '/search'
     | '/terms'
@@ -234,6 +246,7 @@ export interface RootRouteChildren {
   ContactRoute: typeof ContactRoute
   ListPropertyRoute: typeof ListPropertyRoute
   PrivacyRoute: typeof PrivacyRoute
+  ResetPasswordRoute: typeof ResetPasswordRoute
   SafetyRoute: typeof SafetyRoute
   SearchRoute: typeof SearchRoute
   TermsRoute: typeof TermsRoute
@@ -263,6 +276,13 @@ declare module '@tanstack/react-router' {
       path: '/safety'
       fullPath: '/safety'
       preLoaderRoute: typeof SafetyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/privacy': {
@@ -391,6 +411,7 @@ const rootRouteChildren: RootRouteChildren = {
   ContactRoute: ContactRoute,
   ListPropertyRoute: ListPropertyRoute,
   PrivacyRoute: PrivacyRoute,
+  ResetPasswordRoute: ResetPasswordRoute,
   SafetyRoute: SafetyRoute,
   SearchRoute: SearchRoute,
   TermsRoute: TermsRoute,

@@ -34,6 +34,23 @@ function AuthPage() {
   const [otp, setOtp] = useState("");
   const [otpSent, setOtpSent] = useState(false);
   const [loadingForm, setLoadingForm] = useState(false);
+  const [forgotOpen, setForgotOpen] = useState(false);
+  const [forgotEmail, setForgotEmail] = useState("");
+
+  const sendReset = async () => {
+    if (!forgotEmail) return toast.error("Enter your email first.");
+    setLoadingForm(true);
+    try {
+      const { error } = await supabase.auth.resetPasswordForEmail(forgotEmail, {
+        redirectTo: `${window.location.origin}/reset-password`,
+      });
+      if (error) throw error;
+      toast.success("Password reset email sent. Check your inbox.");
+      setForgotOpen(false);
+    } catch (e: any) {
+      toast.error(e.message ?? "Could not send reset email.");
+    } finally { setLoadingForm(false); }
+  };
 
   useEffect(() => {
     if (!user || loading) return;
