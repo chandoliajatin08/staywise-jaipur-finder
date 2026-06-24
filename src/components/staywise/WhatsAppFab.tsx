@@ -3,7 +3,7 @@ import { MessageCircle } from "lucide-react";
 export function WhatsAppFab() {
   return (
     <a
-      href="https://wa.me/910000000000"
+      href="https://wa.me/919660205759"
       target="_blank"
       rel="noreferrer"
       aria-label="WhatsApp support"

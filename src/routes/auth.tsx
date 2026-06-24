@@ -140,7 +140,14 @@ function AuthPage() {
             <TabsContent value="signin" className="mt-6 space-y-4">
               <ModeSwitch mode={mode} setMode={setMode} />
               {mode === "email" ? (
-                <EmailForm tab="signin" {...{ email, setEmail, password, setPassword, loading: loadingForm, onSubmit: handleEmail }} />
+                <>
+                  <EmailForm tab="signin" {...{ email, setEmail, password, setPassword, loading: loadingForm, onSubmit: handleEmail }} />
+                  <div className="text-right">
+                    <Link to={"/forgot-password" as any} className="text-xs text-indigo hover:underline">
+                      Forgot password?
+                    </Link>
+                  </div>
+                </>
               ) : (
                 <PhoneForm {...{ phone, setPhone, otp, setOtp, otpSent, loading: loadingForm, sendOtp, verifyOtp }} />
               )}

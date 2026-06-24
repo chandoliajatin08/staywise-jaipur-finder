@@ -15,7 +15,7 @@ export function Footer() {
             </div>
             <span className="text-xl font-bold">StayWise</span>
           </div>
-          <p className="mt-3 text-sm text-white/70">Verified PGs, flats and rooms — only for Jaipur.</p>
+          <p className="mt-3 text-sm text-white/70">Verified flats, rooms and owner's houses — only for Jaipur.</p>
         </div>
 
         <nav className="text-sm text-white/80 space-y-2">

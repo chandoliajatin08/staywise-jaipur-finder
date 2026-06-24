@@ -19,7 +19,7 @@ async function signPhotos(admin: Awaited<ReturnType<typeof adminClient>>, paths:
 
 // ---------- Public: list verified listings with filters ----------
 const FiltersSchema = z.object({
-  kind: z.enum(["pg", "owners-house", "flat", "room"]).optional(),
+  kind: z.enum(["owners-house", "flat", "room"]).optional(),
   audience: z.enum(["boys", "girls", "any"]).optional(),
   localities: z.array(z.string()).optional(),
   maxBudget: z.number().int().positive().optional(),
@@ -38,7 +38,8 @@ export const browseListings = createServerFn({ method: "POST" })
     let q = admin
       .from("listings")
       .select("id, kind, listed_by_kind, name, locality, address, audience, starting_price, amenities, status, created_at, flat", { count: "exact" })
-      .eq("status", "verified");
+      .eq("status", "verified")
+      .neq("kind", "pg"); // PG section discontinued
 
     if (data.kind) q = q.eq("kind", data.kind);
     if (data.audience && data.audience !== "any") q = q.eq("audience", data.audience);
@@ -218,7 +219,7 @@ export const claimRole = createServerFn({ method: "POST" })
 
 // ---------- Authenticated: create listing draft (then upload media client-side) ----------
 const CreateListingSchema = z.object({
-  kind: z.enum(["pg", "owners-house", "flat", "room"]),
+  kind: z.enum(["owners-house", "flat", "room"]),
   listed_by_kind: z.enum(["owner", "broker"]),
   name: z.string().trim().min(2).max(120),
   address: z.string().trim().max(300).optional().nullable(),

@@ -23,7 +23,7 @@ export const Route = createFileRoute("/list-property")({
   head: () => ({
     meta: [
       { title: "List Your Property — StayWise Jaipur" },
-      { name: "description", content: "List your PG, Owner's House or Flat on StayWise." },
+      { name: "description", content: "List your Flat, Owner's House or Room on StayWise." },
     ],
   }),
   component: ListPropertyGate,
@@ -213,7 +213,7 @@ function ListPropertyPage() {
           available: true,
           bhkPricing,
         } as any : null,
-        room_types: form.kind === "pg" ? form.roomTypes.filter((r) => r.type || r.rentPerMonth) as any : null,
+        room_types: null,
         included: form.included.length ? form.included : null,
         amenities: form.amenities.length ? form.amenities : null,
         rules: (form.agreementDuration || form.lockIn || form.noticePeriod || form.termsNotes) ? {
@@ -289,14 +289,14 @@ function ListPropertyPage() {
         </Card>
 
         <Card title="2. Property type">
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            {(["pg", "owners-house", "flat", "room"] as PropertyKind[]).map((k) => {
+          <div className="grid grid-cols-3 gap-3">
+            {(["owners-house", "flat", "room"] as PropertyKind[]).map((k) => {
               const disabled = k === "owners-house" && form.role === "broker";
               return (
                 <Tile key={k} active={form.kind === k} disabled={disabled}
                   onClick={() => !disabled && set("kind", k)}
                   icon={<Home className="w-5 h-5" />}
-                  label={k === "pg" ? "PG" : k === "owners-house" ? "Owner's House" : k === "flat" ? "Flat" : "Room+Kitchen"}
+                  label={k === "owners-house" ? "Owner's House" : k === "flat" ? "Flat" : "Room+Kitchen"}
                 />
               );
             })}
@@ -408,28 +408,7 @@ function ListPropertyPage() {
           </Card>
         )}
 
-        {form.kind === "pg" && (
-          <Card title="4. Room types & pricing">
-            <div className="space-y-3">
-              {form.roomTypes.map((r, i) => (
-                <div key={i} className="rounded-xl bg-background p-3 grid grid-cols-2 sm:grid-cols-5 gap-2 items-end">
-                  <div>
-                    <Label className="text-xs">Type</Label>
-                    <Select value={r.type ?? ""} onValueChange={(v) => set("roomTypes", form.roomTypes.map((x, j) => j === i ? { ...x, type: v } : x))}>
-                      <SelectTrigger className="mt-1"><SelectValue placeholder="Select" /></SelectTrigger>
-                      <SelectContent>{["Single","Double","Triple","Dorm"].map((t) => <SelectItem key={t} value={t}>{t}</SelectItem>)}</SelectContent>
-                    </Select>
-                  </div>
-                  <div><Label className="text-xs">Rent ₹/mo</Label><Input type="number" value={r.rentPerMonth ?? ""} onChange={(e) => set("roomTypes", form.roomTypes.map((x, j) => j === i ? { ...x, rentPerMonth: e.target.value ? parseInt(e.target.value, 10) : undefined } : x))} className="mt-1" /></div>
-                  <div><Label className="text-xs">Deposit</Label><Input type="number" value={r.deposit ?? ""} onChange={(e) => set("roomTypes", form.roomTypes.map((x, j) => j === i ? { ...x, deposit: e.target.value ? parseInt(e.target.value, 10) : undefined } : x))} className="mt-1" /></div>
-                  <div><Label className="text-xs">Seats</Label><Input type="number" value={r.seatsAvailable ?? ""} onChange={(e) => set("roomTypes", form.roomTypes.map((x, j) => j === i ? { ...x, seatsAvailable: e.target.value ? parseInt(e.target.value, 10) : undefined } : x))} className="mt-1" /></div>
-                  <Button type="button" variant="outline" size="icon" onClick={() => set("roomTypes", form.roomTypes.filter((_, j) => j !== i))} disabled={form.roomTypes.length === 1}><Trash2 className="w-4 h-4 text-destructive" /></Button>
-                </div>
-              ))}
-              <Button type="button" variant="outline" size="sm" onClick={() => set("roomTypes", [...form.roomTypes, {}])}><Plus className="w-4 h-4 mr-1" /> Add room type</Button>
-            </div>
-          </Card>
-        )}
+        {/* PG section removed */}
 
         <Card title="5. What's included & amenities">
           <div>
