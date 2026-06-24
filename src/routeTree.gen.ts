@@ -19,7 +19,6 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as PgIdRouteImport } from './routes/pg.$id'
 import { Route as OwnersHouseIdRouteImport } from './routes/owners-house.$id'
 import { Route as FlatIdRouteImport } from './routes/flat.$id'
 import { Route as AuthenticatedWishlistRouteImport } from './routes/_authenticated/wishlist'
@@ -76,11 +75,6 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const PgIdRoute = PgIdRouteImport.update({
-  id: '/pg/$id',
-  path: '/pg/$id',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const OwnersHouseIdRoute = OwnersHouseIdRouteImport.update({
   id: '/owners-house/$id',
   path: '/owners-house/$id',
@@ -128,7 +122,6 @@ export interface FileRoutesByFullPath {
   '/wishlist': typeof AuthenticatedWishlistRoute
   '/flat/$id': typeof FlatIdRoute
   '/owners-house/$id': typeof OwnersHouseIdRoute
-  '/pg/$id': typeof PgIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -146,7 +139,6 @@ export interface FileRoutesByTo {
   '/wishlist': typeof AuthenticatedWishlistRoute
   '/flat/$id': typeof FlatIdRoute
   '/owners-house/$id': typeof OwnersHouseIdRoute
-  '/pg/$id': typeof PgIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -166,7 +158,6 @@ export interface FileRoutesById {
   '/_authenticated/wishlist': typeof AuthenticatedWishlistRoute
   '/flat/$id': typeof FlatIdRoute
   '/owners-house/$id': typeof OwnersHouseIdRoute
-  '/pg/$id': typeof PgIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -186,7 +177,6 @@ export interface FileRouteTypes {
     | '/wishlist'
     | '/flat/$id'
     | '/owners-house/$id'
-    | '/pg/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -204,7 +194,6 @@ export interface FileRouteTypes {
     | '/wishlist'
     | '/flat/$id'
     | '/owners-house/$id'
-    | '/pg/$id'
   id:
     | '__root__'
     | '/'
@@ -223,7 +212,6 @@ export interface FileRouteTypes {
     | '/_authenticated/wishlist'
     | '/flat/$id'
     | '/owners-house/$id'
-    | '/pg/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -239,7 +227,6 @@ export interface RootRouteChildren {
   TermsRoute: typeof TermsRoute
   FlatIdRoute: typeof FlatIdRoute
   OwnersHouseIdRoute: typeof OwnersHouseIdRoute
-  PgIdRoute: typeof PgIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -312,13 +299,6 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/pg/$id': {
-      id: '/pg/$id'
-      path: '/pg/$id'
-      fullPath: '/pg/$id'
-      preLoaderRoute: typeof PgIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/owners-house/$id': {
@@ -396,7 +376,6 @@ const rootRouteChildren: RootRouteChildren = {
   TermsRoute: TermsRoute,
   FlatIdRoute: FlatIdRoute,
   OwnersHouseIdRoute: OwnersHouseIdRoute,
-  PgIdRoute: PgIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
