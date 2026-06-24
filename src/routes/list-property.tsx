@@ -23,7 +23,7 @@ export const Route = createFileRoute("/list-property")({
   head: () => ({
     meta: [
       { title: "List Your Property — StayWise Jaipur" },
-      { name: "description", content: "List your PG, Owner's House or Flat on StayWise." },
+      { name: "description", content: "List your Flat, Owner's House or Room on StayWise." },
     ],
   }),
   component: ListPropertyGate,
@@ -213,7 +213,7 @@ function ListPropertyPage() {
           available: true,
           bhkPricing,
         } as any : null,
-        room_types: form.kind === "pg" ? form.roomTypes.filter((r) => r.type || r.rentPerMonth) as any : null,
+        room_types: null,
         included: form.included.length ? form.included : null,
         amenities: form.amenities.length ? form.amenities : null,
         rules: (form.agreementDuration || form.lockIn || form.noticePeriod || form.termsNotes) ? {
@@ -289,14 +289,14 @@ function ListPropertyPage() {
         </Card>
 
         <Card title="2. Property type">
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            {(["pg", "owners-house", "flat", "room"] as PropertyKind[]).map((k) => {
+          <div className="grid grid-cols-3 gap-3">
+            {(["owners-house", "flat", "room"] as PropertyKind[]).map((k) => {
               const disabled = k === "owners-house" && form.role === "broker";
               return (
                 <Tile key={k} active={form.kind === k} disabled={disabled}
                   onClick={() => !disabled && set("kind", k)}
                   icon={<Home className="w-5 h-5" />}
-                  label={k === "pg" ? "PG" : k === "owners-house" ? "Owner's House" : k === "flat" ? "Flat" : "Room+Kitchen"}
+                  label={k === "owners-house" ? "Owner's House" : k === "flat" ? "Flat" : "Room+Kitchen"}
                 />
               );
             })}

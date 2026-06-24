@@ -5,7 +5,6 @@ import {
   Video,
   KeyRound,
   Users,
-  Home,
   Building2,
   ChefHat,
   ArrowRight,
@@ -30,10 +29,10 @@ import { useState } from "react";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "StayWise — Verified PGs, Flats & Rooms in Jaipur" },
-      { name: "description", content: "Browse verified PGs, flats and rooms in Jaipur. Real photos, real details, Deal-ID protected contact." },
+      { title: "StayWise — Verified Flats, Rooms & Owner's Houses in Jaipur" },
+      { name: "description", content: "Browse verified flats, rooms and owner's houses in Jaipur. Real photos, real details, Deal-ID protected contact." },
       { property: "og:title", content: "StayWise — Verified Stays in Jaipur" },
-      { property: "og:description", content: "Verified PGs, flats and rooms in Jaipur." },
+      { property: "og:description", content: "Verified flats, rooms and owner's houses in Jaipur." },
     ],
   }),
   component: Landing,
@@ -56,7 +55,6 @@ function Landing() {
 
 const KIND_TABS = [
   { id: "all", label: "All" },
-  { id: "pg", label: "PG" },
   { id: "flat", label: "Flat" },
   { id: "owners-house", label: "Owner's House" },
   { id: "room", label: "Room-Kitchen" },
@@ -102,7 +100,7 @@ function Hero() {
             Find your next stay in Jaipur
           </h1>
           <p className="mt-5 text-base sm:text-lg text-white/80 max-w-2xl">
-            Every listing is hand-verified. Browse genuine PGs, flats and rooms with real photos and Deal-ID protected contact.
+            Every listing is hand-verified. Browse genuine flats, rooms and owner's houses with real photos and Deal-ID protected contact.
           </p>
         </div>
 
@@ -214,7 +212,6 @@ function HowItWorks() {
 
 function PropertyTypes() {
   const types = [
-    { kind: "pg", icon: Home, tone: "bg-indigo/10 text-indigo", title: "PG", desc: "Managed paying guest accommodation. Meals, rules and care included.", cta: "Browse PGs" },
     { kind: "owners-house", icon: Users, tone: "bg-mint/10 text-mint", title: "Owner's House", desc: "Live in a portion or room inside an owner's home. Family environment.", cta: "Browse Owner's Houses" },
     { kind: "flat", icon: Building2, tone: "bg-orange/10 text-orange", title: "Flat", desc: "Independent flat. Full privacy, your own space.", cta: "Browse Flats" },
     { kind: "room", icon: ChefHat, tone: "bg-navy/10 text-navy", title: "Room with Kitchen", desc: "Single room with attached or shared kitchen access.", cta: "Browse Rooms" },
@@ -224,10 +221,10 @@ function PropertyTypes() {
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <div className="max-w-2xl">
           <h2 className="text-3xl sm:text-4xl font-bold text-navy tracking-tight">What are you looking for?</h2>
-          <p className="mt-3 text-muted-foreground">Four property types. All in Jaipur.</p>
+          <p className="mt-3 text-muted-foreground">Three property types. All in Jaipur.</p>
         </div>
 
-        <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {types.map((t) => (
             <div key={t.title} className="group rounded-2xl bg-background ring-1 ring-border p-7 flex flex-col">
               <div className={`w-12 h-12 rounded-xl flex items-center justify-center ${t.tone}`}>

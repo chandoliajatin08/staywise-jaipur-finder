@@ -15,7 +15,7 @@ import { browseListings, getLocalities } from "@/lib/listings.functions";
 import { KIND_LABELS, KIND_PATHS, type PropertyKind } from "@/lib/types";
 
 const SearchParamsSchema = z.object({
-  kind: z.enum(["pg", "owners-house", "flat", "room"]).optional().catch(undefined),
+  kind: z.enum(["owners-house", "flat", "room"]).optional().catch(undefined),
   q: z.string().optional().catch(undefined),
   maxBudget: z.coerce.number().int().positive().optional().catch(undefined),
 });
@@ -25,7 +25,7 @@ export const Route = createFileRoute("/search")({
   head: () => ({
     meta: [
       { title: "Browse Stays in Jaipur — StayWise" },
-      { name: "description", content: "Browse verified PGs, flats and rooms in Jaipur." },
+      { name: "description", content: "Browse verified flats, rooms and owner's houses in Jaipur." },
     ],
   }),
   component: SearchPage,
@@ -232,7 +232,7 @@ function FiltersPanel({ filters, setFilters, localities, onReset }: {
       <Group title="Property Type">
         <Chips
           options={[
-            { v: "pg", label: "PG" }, { v: "owners-house", label: "Owner's House" },
+            { v: "owners-house", label: "Owner's House" },
             { v: "flat", label: "Flat" }, { v: "room", label: "Room-Kitchen" },
           ]}
           value={filters.kind}
