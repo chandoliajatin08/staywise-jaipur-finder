@@ -61,4 +61,6 @@ The home form works without any listings. To test results, create an owner listi
 | `npm run preview` | Preview the production build locally. |
 | `npm run lint` | Run ESLint on the project. |
 
-The server functions need a server runtime. A static copy of the browser bundle alone cannot serve listing queries.
+## Deployment
+
+The repository contains both Bun and npm lockfiles. [Vercel’s build configuration](vercel.json) uses the same clean npm install and build as the local setup. Nitro generates a server function and static assets when building for Vercel. Configure the environment variables in the hosting project and add the deployed origin to the Auth redirects. A static copy of the browser bundle alone cannot serve listing queries.
